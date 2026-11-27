@@ -11,3 +11,4 @@
 - The group names screenshots/, the folder that the capture recipes of engine-guide write (D6).
 - Adds the isolation test of a claude and a codex soul session, and removes the plugin manifest from the maker folder, because codex listed the skills with its name as a namespace (D5).
 - Links the documents of the agents plugin in its repository soksak-app/plugin-agents (D18).
+- Adds make check-session, which runs one godogen soul session with a model request in disposable folders with the token of the keychain item soksak-soul-check (D15, held).

@@ -11,3 +11,4 @@
 - group은 engine-guide의 capture 방법이 쓰는 폴더 screenshots/를 적는다(D6).
 - claude와 codex 혼 세션의 격리 test를 추가하고, codex가 manifest의 이름을 namespace로 붙여 skill을 나열했으므로 메이커 폴더에서 plugin manifest를 뺀다(D5).
 - agents plugin 문서를 그 저장소 soksak-app/plugin-agents로 연결한다(D18).
+- make check-session을 추가한다. keychain 항목 soksak-soul-check의 token으로 일회용 폴더에서 model 요청을 하는 godogen 혼 세션 하나를 실행한다(D15, 보류).
