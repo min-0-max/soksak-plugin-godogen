@@ -5,3 +5,4 @@
 ## 0.0.1
 
 - 저장소를 추가한다. manifest, Godogen 원천의 pin, group과 surface의 설계, checklist를 담는다(D1).
+- release build를 추가한다. pin한 release 파일을 검사하고 engine-guide와 asset-gen을 바꾸지 않고 Claude Code와 codex의 skill 폴더에 복사한다(D2).

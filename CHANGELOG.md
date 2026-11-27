@@ -5,3 +5,4 @@
 ## 0.0.1
 
 - Adds the repository: the manifest, the pin of the Godogen source, the design of the group and the surface, and the checklist (D1).
+- Adds the release build, which checks the pinned release file and copies engine-guide and asset-gen unchanged into the skill folders of Claude Code and codex (D2).

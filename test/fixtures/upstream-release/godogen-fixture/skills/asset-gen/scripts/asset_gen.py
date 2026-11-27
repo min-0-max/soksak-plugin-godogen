@@ -1,0 +1,1 @@
+print("fixture asset generator")
