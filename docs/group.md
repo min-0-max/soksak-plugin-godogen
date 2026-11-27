@@ -31,7 +31,7 @@ No file of the maker folder is written into a project: a session reads the skill
 - `clis`: `claude` and `codex`.
 - `agents`: the two souls in the order of the table, with `path` `.claude/agents/godogen/<soul>.md` and their `cli`.
 - `variables`: `{"GODOGEN_PLUGIN": "{plugin}"}`, and the API key variables of [keys](#keys) once that item is complete.
-- `folders`: the project folders that the skills write, measured from the skill texts and scripts (checklist D6); the game files that a request names are the work of the session.
+- `folders`: `["screenshots/"]`, the one folder outside the game files that the skills write by default: the capture recipes of `engine-guide` write their frames and video under `screenshots/result/` (`godot.md` line 60, `godot-gdscript.md` line 68, `bevy.md` line 41 of the pinned release). The other writes are game files or paths that the session chooses: the engines load the assets from `assets/` or `src/assets/` of the game, the scripts of `asset-gen` write only the path of their `-o` (`asset_gen.py` lines 138, 299 and 348), a batch keeps its state in `<jobs>.batch.json` next to the jobs file that the session writes (`asset_gen.py` line 189), the browser engines capture into a folder that the session chooses, and the checkout of godogen_assets is outside the project.
 - `rules`: `Load the godogen skills from this session; do not install them into the project with npx skills or a copy.`
 
 ## Keys

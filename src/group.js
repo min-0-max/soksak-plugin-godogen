@@ -10,8 +10,9 @@ const PLUGIN = "plugin";
 const CLIS = ["claude", "codex"];
 // GODOGEN_PLUGIN names the maker folder, which a soul uses to name a script of a skill by its full path.
 const VARIABLES = { GODOGEN_PLUGIN: "{plugin}" };
-// The project folders that the skills write (docs/group.md#group-object).
-const FOLDERS = [];
+// The project folder that the capture recipes of engine-guide write, the one folder outside the game files that the skills write by
+// default (docs/group.md#group-object).
+const FOLDERS = ["screenshots/"];
 // The rule that the room appends to each soul prompt.
 const RULES = ["Load the godogen skills from this session; do not install them into the project with npx skills or a copy."];
 const AGENT_MEMBERS = ["name", "path", "cli"];

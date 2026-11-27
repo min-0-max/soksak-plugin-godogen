@@ -8,3 +8,4 @@
 - release build를 추가한다. pin한 release 파일을 검사하고 engine-guide와 asset-gen을 바꾸지 않고 Claude Code와 codex의 skill 폴더에 복사한다(D2).
 - claude의 혼 godogen과 codex의 혼 godogen-codex, 그리고 build가 각 혼을 검사한 뒤 쓰는 group module maker/godogen.js를 추가한다(D3).
 - surface가 요구하는 mark와 icon, 오류 표시를 담은 surface 페이지, manifest와 pack test를 추가한다(D4).
+- group은 engine-guide의 capture 방법이 쓰는 폴더 screenshots/를 적는다(D6).

@@ -31,7 +31,7 @@ release build `scripts/build-release.mjs`(`make build`)는 `release/upstream.jso
 - `clis`: `claude`와 `codex`.
 - `agents`: 표 순서의 두 혼. `path`는 `.claude/agents/godogen/<soul>.md`이고 각자의 `cli`를 가진다.
 - `variables`: `{"GODOGEN_PLUGIN": "{plugin}"}`. [key](#key) 항목이 끝나면 API key 변수도 담는다.
-- `folders`: skill이 쓰는 프로젝트 폴더. skill 본문과 script에서 측정한다(checklist D6). 요청이 지정한 게임 파일은 세션이 하는 일이다.
+- `folders`: `["screenshots/"]`. skill이 기본으로 쓰는, 게임 파일 밖의 유일한 폴더다. `engine-guide`의 capture 방법은 frame과 영상을 `screenshots/result/` 아래에 쓴다(pin한 release의 `godot.md` 60번 줄, `godot-gdscript.md` 68번 줄, `bevy.md` 41번 줄). 그 밖의 쓰기는 게임 파일이거나 세션이 고르는 경로다. engine은 게임의 `assets/`나 `src/assets/`에서 자원을 불러오고, `asset-gen`의 script는 `-o`의 경로에만 쓴다(`asset_gen.py` 138, 299, 348번 줄). batch는 세션이 쓰는 jobs 파일 옆의 `<jobs>.batch.json`에 상태를 둔다(`asset_gen.py` 189번 줄). 브라우저 engine은 세션이 고르는 폴더에 capture하고, godogen_assets의 checkout은 프로젝트 밖에 있다.
 - `rules`: `Load the godogen skills from this session; do not install them into the project with npx skills or a copy.`
 
 ## Key
