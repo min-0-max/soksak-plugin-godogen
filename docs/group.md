@@ -44,15 +44,14 @@ The free local generators of [godogen_assets](https://github.com/htdt/godogen_as
 
 ## Surface
 
-`ui/godogen.html` is the surface page. It draws its own controls, connects each control to a declared command through the shared binder, and reports each visible state as a status. It reads the project through the files sidecar. Each function follows a route of the earlier web interface (`ui/app.py` of DocDamage/godogenwithui):
+`ui/godogen.html` is the surface page. It draws its own controls, connects each control to a declared command through the shared binder, and reports each visible state as a status. It reads the project through the files sidecar.
 
-| Function | Follows | What it does here |
-|---|---|---|
-| Request | `/run` | A text field and a start button send the request to the leader soul of the group in the project of the window: the surface starts the soul session through the declared commands of the agents plugin and sends the request as its first message. |
-| Session | `/status`, `/stop`, `/stream` | The surface shows the state of the soul session from its declared status and stops it through the declared stop command; the output of the session is the terminal tab of the soul. |
-| Assets | `/assets`, `/game-file`, `/document` | A gallery lists the image, audio, video and 3D files of the project, newest first, with a preview of images, audio and video and a row for each other file; the asset folder of the settings is a second source. |
-| Captures | `/assets` | The screenshots and videos that the capture recipes of `engine-guide` write, newest first. |
-| Regenerate | `/regenerate-asset`, `/asset-prompt` | A selected asset and a changed prompt go to the running soul as a message, so the one session generates the asset again. |
-| Spend | `/budget` | The costs that `asset_gen.py` reports, when it records them in the project (checklist D13). |
+| Function | What it does |
+|---|---|
+| Request | A text field and a start button send the request to the leader soul of the group in the project of the window: the surface starts the soul session through the declared commands of the agents plugin and sends the request as its first message. |
+| Session | The surface shows the state of the soul session from its declared status and stops it through the declared stop command; the output of the session is the terminal tab of the soul. |
+| Assets | A gallery lists the image, audio, video and 3D files of the project, newest first, with a preview of images, audio and video and a row for each other file; the asset folder of the settings is a second source. |
+| Captures | The screenshots and videos that the capture recipes of `engine-guide` write, newest first. |
+| Regenerate | A selected asset and a changed prompt go to the running soul as a message, so the one session generates the asset again. |
+| Spend | The costs that `asset_gen.py` reports, when it records them in the project (checklist D13). |
 
-The routes of the earlier pipeline that the current Godogen has no data or use for are closed with their reason in the checklist: the stage progress of `PLAN.md`, the system library, the runner and model routing (a soul's account and CLI own them), the folder and file pickers (the window has its project), pause, the tray launcher and the Android export.

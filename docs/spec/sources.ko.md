@@ -10,8 +10,8 @@
 
 ## Surface
 
-- 이 plugin의 surface는 soksak plugin interface로 작성한다. 그 기능은 [DocDamage/godogenwithui](https://github.com/DocDamage/godogenwithui)의 웹 interface(`ui/app.py`, `ui/index.html`, MIT, 그 저장소가 확장한 Godogen fork의 라이선스)를 따른다. 그 interface는 로컬 Flask server로 이전 Godogen pipeline을 실행한다. 그 저장소의 파일은 복사하지 않는다. surface의 각 기능은 따르는 `ui/app.py`의 route를 적고, 현재 Godogen에 데이터가 없는 기능은 이유와 함께 [기능](../features.ko.md)에 기록한다.
-- 그 저장소의 자원 목록(`assets/`, 각자의 라이선스를 가진 외부 pack)은 옮기지 않는다. 사람은 plugin 설정에서 자기 자원 폴더를 고른다.
+- 이 plugin의 surface는 이 저장소에서 soksak plugin interface에 맞춰 설계한다.
+- 자원 폴더는 이 plugin의 설정이다. 사람은 자기 자원 폴더를 지정하고, surface는 그 폴더를 제자리에서 읽는다([surface](../group.ko.md#surface)).
 
 ## 규칙
 

@@ -10,8 +10,8 @@
 
 ## Surface
 
-- The surface of this plugin is written for the soksak plugin interface. Its functions follow the web interface of [DocDamage/godogenwithui](https://github.com/DocDamage/godogenwithui) (`ui/app.py`, `ui/index.html`, MIT, the license of the Godogen fork that it extends), which drives the earlier Godogen pipeline through a local Flask server. No file of that repository is copied; each function of the surface names the route of `ui/app.py` that it follows, and the functions that the current Godogen has no data for are recorded in [features](../features.md) with the reason.
-- The asset library of that repository (`assets/`, third-party packs under their own licenses) is not carried. A person chooses an asset folder of their own in the settings of the plugin.
+- The surface of this plugin is designed in this repository for the soksak plugin interface.
+- The asset folder is a setting of this plugin: a person names a folder of their own assets, which the surface reads in place ([surface](../group.md#surface)).
 
 ## Rule
 
