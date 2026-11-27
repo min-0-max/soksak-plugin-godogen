@@ -21,3 +21,12 @@ test("the page modules hold no timer, polling interval or timeout: the page upda
     assert.doesNotMatch(read(`ui/${file}`), TIMERS, `ui/${file} starts a timer`);
   }
 });
+
+// The asset folder of the settings is read in place: the page never copies it, or any file, into the project. A file that the soul
+// chooses for the game is copied by the soul session (docs/group.md#surface).
+test("the page sends no write, writeBytes or createFolder request to the files sidecar, so selecting a folder writes nothing into the project", () => {
+  const WRITES = /operation:\s*["'](?:write|writeBytes|createFolder)["']/;
+  for (const file of readdirSync(new URL("../ui/", import.meta.url)).filter((name) => name.endsWith(".js"))) {
+    assert.doesNotMatch(read(`ui/${file}`), WRITES, `ui/${file} writes through the files sidecar`);
+  }
+});

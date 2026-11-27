@@ -55,3 +55,5 @@ The free local generators of [godogen_assets](https://github.com/htdt/godogen_as
 | Regenerate | A selected asset and a changed prompt go to the running soul as a message, so the one session generates the asset again. |
 | Spend | The costs that `asset_gen.py` reports, when it records them in the project (checklist D13). |
 
+The asset folder of the settings is read in place and never copied into the project as a whole. Only a file that the soul chooses for the game is copied, one file at a time, into the asset path of the project, and the copy carries the license file of the folder that it came from, when that folder holds one. The surface page sends no write request to the files sidecar. Reason: an asset folder of a person holds packs whose licenses forbid redistribution, and a project is published with its game.
+
