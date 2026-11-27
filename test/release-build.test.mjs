@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
 import { buildRelease } from "../scripts/build-release.mjs";
 
@@ -81,7 +81,7 @@ test("the build carries LICENSE.md and the manifest of --plugin-dir, and copies 
     license: "MIT",
   });
   const files = listFiles(join(out, "plugin")).filter((file) => !SKILL_ROOTS.some((root) => file.startsWith(`${root}/`)));
-  assert.deepEqual(files.sort(), [".claude-plugin/plugin.json", "LICENSE.md"]);
+  assert.deepEqual(files.sort(), [".claude-plugin/plugin.json", ".claude/agents/godogen/godogen-codex.md", ".claude/agents/godogen/godogen.md", "LICENSE.md"]);
 }));
 
 test("a release file whose sha256 differs from the pin is refused before anything is extracted or written", () => withBuild(({ releaseFile, out }) => {
@@ -146,4 +146,67 @@ test("the build removes the maker folder of an earlier build, so no stale file s
   writeFileSync(join(out, "plugin", ".claude", "skills", "gone", "SKILL.md"), "---\nname: gone\ndescription: Earlier.\n---\n");
   buildRelease({ releaseFile, sha256, out });
   assert.equal(existsSync(join(out, "plugin", ".claude", "skills", "gone")), false, "an earlier skill is still in the maker folder");
+}));
+
+const SOULS = [["godogen", "claude"], ["godogen-codex", "codex"]];
+
+// Writes a soul folder with the two souls of agents/ and the replaced files of change, and returns it.
+function soulFolder(work, change = {}) {
+  const folder = join(work, "souls");
+  mkdirSync(folder, { recursive: true });
+  for (const [soul] of SOULS) writeFileSync(join(folder, `${soul}.md`), readFileSync(join(here, "..", "agents", `${soul}.md`)));
+  for (const [file, text] of Object.entries(change)) {
+    if (text === null) rmSync(join(folder, file));
+    else writeFileSync(join(folder, file), text);
+  }
+  return folder;
+}
+
+test("the build writes each soul unchanged under .claude/agents/godogen/ of the maker folder", () => withBuild(({ releaseFile, sha256, out }) => {
+  buildRelease({ releaseFile, sha256, out });
+  for (const [soul] of SOULS) {
+    assert.equal(readFileSync(join(out, "plugin", ".claude", "agents", "godogen", `${soul}.md`), "utf8"), readFileSync(join(here, "..", "agents", `${soul}.md`), "utf8"), soul);
+  }
+}));
+
+test("maker/godogen.js is one file with no import, and its group() lists the two souls with their CLIs", () => withBuild(async ({ releaseFile, sha256, out }) => {
+  buildRelease({ releaseFile, sha256, out });
+  const file = join(out, "maker", "godogen.js");
+  const source = readFileSync(file, "utf8");
+  assert.doesNotMatch(source, /^\s*import\s/m, "the group module imports a module");
+  assert.doesNotMatch(source, /import\(/, "the group module imports a module dynamically");
+  const { group } = await import(pathToFileURL(file).href);
+  const built = await group();
+  assert.deepEqual(built.agents, SOULS.map(([soul, cli]) => ({ name: soul, path: `.claude/agents/godogen/${soul}.md`, cli })));
+  for (const agent of built.agents) assert.ok(existsSync(join(out, built.plugin, agent.path)), `${agent.path} names no file`);
+}));
+
+test("the build refuses a soul folder without a soul file, names the file and writes no file", () => withBuild(({ work, releaseFile, sha256, out }) => {
+  const agentsDir = soulFolder(work, { "godogen-codex.md": null });
+  assert.throws(() => buildRelease({ releaseFile, sha256, out, agentsDir }), /must hold exactly the souls godogen-codex\.md, godogen\.md, found godogen\.md/);
+  assert.equal(existsSync(out), false, "a refused build wrote the output folder");
+}));
+
+test("the build refuses a soul that preloads a skill the release does not carry, and names the file and the skill", () => withBuild(({ work, releaseFile, sha256, out }) => {
+  const agentsDir = soulFolder(work, { "godogen.md": "---\nname: godogen\ndescription: Bad soul.\nskills:\n  - engine-guide\n  - level-gen\n---\nBody.\n" });
+  assert.throws(() => buildRelease({ releaseFile, sha256, out, agentsDir }), /godogen\.md: skill level-gen is not a carried skill/);
+  assert.equal(existsSync(out), false);
+}));
+
+test("the build refuses a claude soul that does not preload both skills, and a codex soul that preloads any", () => withBuild(({ work, releaseFile, sha256, out }) => {
+  const one = soulFolder(work, { "godogen.md": "---\nname: godogen\ndescription: Soul.\nskills:\n  - engine-guide\n---\nBody.\n" });
+  assert.throws(() => buildRelease({ releaseFile, sha256, out, agentsDir: one }), /godogen\.md: skills must be engine-guide, asset-gen, found engine-guide/);
+  rmSync(one, { recursive: true });
+  const codex = soulFolder(work, { "godogen-codex.md": "---\nname: godogen-codex\ndescription: Soul.\nskills:\n  - engine-guide\n---\nBody.\n" });
+  assert.throws(() => buildRelease({ releaseFile, sha256, out, agentsDir: codex }), /godogen-codex\.md: a codex soul preloads no skill/);
+  assert.equal(existsSync(out), false);
+}));
+
+test("the build refuses a soul whose name differs from its file or that has no description", () => withBuild(({ work, releaseFile, sha256, out }) => {
+  const named = soulFolder(work, { "godogen.md": "---\nname: godot\ndescription: Soul.\nskills:\n  - engine-guide\n  - asset-gen\n---\nBody.\n" });
+  assert.throws(() => buildRelease({ releaseFile, sha256, out, agentsDir: named }), /godogen\.md: name godot must equal godogen/);
+  rmSync(named, { recursive: true });
+  const bare = soulFolder(work, { "godogen-codex.md": "---\nname: godogen-codex\n---\nBody.\n" });
+  assert.throws(() => buildRelease({ releaseFile, sha256, out, agentsDir: bare }), /godogen-codex\.md: description is missing/);
+  assert.equal(existsSync(out), false);
 }));
