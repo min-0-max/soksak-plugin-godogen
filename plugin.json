@@ -1,0 +1,25 @@
+{
+  "id": "godogen",
+  "name": "godogen",
+  "description": "The Godogen souls of the agents plugin and the godogen surface that starts a game, shows its assets and its captures.",
+  "surface": {
+    "composition": {
+      "kind": "view",
+      "page": "ui/godogen.html"
+    }
+  },
+  "dependencies": {
+    "@soksak/plugin-agents": ">=0.0.5",
+    "@soksak/sidecar-files": ">=0.0.12"
+  },
+  "contributes": {
+    "agents.makers": [
+      {
+        "id": "godogen",
+        "name": "godogen",
+        "range": "^0.0.1",
+        "module": "maker/godogen.js"
+      }
+    ]
+  }
+}

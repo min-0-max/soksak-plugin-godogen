@@ -1,0 +1,56 @@
+# godogen group and surface
+
+[한국어](group.ko.md)
+
+The godogen group is the maker group that this plugin contributes to the extension point `agents.makers` of the agents plugin ([maker groups](https://github.com/min-0-max/soksak-plugin-agents/blob/main/docs/spec/makers.md)). Its souls run the two Godogen skills of [sources and licenses](spec/sources.md). The surface of the plugin starts a request for a soul and shows what the souls made in the project.
+
+## Maker folder
+
+The release build `scripts/build-release.mjs` (`make build`) reads the pin of `release/upstream.json`, refuses a release file whose sha256 differs from the pin, and writes before nothing else is changed:
+
+- `plugin/.claude/skills/engine-guide/` and `plugin/.claude/skills/asset-gen/`, each with every file of the release, unchanged. A Claude Code session loads them with `--add-dir` under their own names.
+- `plugin/.agents/skills/engine-guide/` and `plugin/.agents/skills/asset-gen/`, the same files, which a codex session reads from `$HOME/.agents/skills/` with `HOME` set to the maker folder.
+- `plugin/.claude/agents/godogen/<soul>.md`, the souls of `agents/<soul>.md`.
+- `plugin/.claude-plugin/plugin.json` and `plugin/LICENSE.md`, the license of the release.
+- `maker/godogen.js`, the group module: the source `src/group.js` with the data of the souls, one file with no import.
+
+No file of the maker folder is written into a project: a session reads the skills from the maker folder, so the project receives no `.agents/skills/` or `.claude/skills/` copy, as `npx skills add` would make.
+
+## Souls
+
+| Soul | CLI | Work | Preloaded skills |
+|---|---|---|---|
+| `godogen` | `claude` | builds the game, video or interactive page that the request describes, chooses the engine with the person, and generates the assets within the spend the person sets | `engine-guide`, `asset-gen` |
+| `godogen-codex` | `codex` | the same work in a codex session, which reads the skills of `.agents/skills/` | none; codex loads the skills that the task calls for |
+
+`godogen` is the first member and the leader of a new group. The souls state the rule of the upstream README that the agent asks the person before the first paid generation call when the request sets no spend.
+
+## Group object
+
+- `id` and `name`: `godogen`; `plugin`: `plugin`.
+- `clis`: `claude` and `codex`.
+- `agents`: the two souls in the order of the table, with `path` `.claude/agents/godogen/<soul>.md` and their `cli`.
+- `variables`: `{"GODOGEN_PLUGIN": "{plugin}"}`, and the API key variables of [keys](#keys) once that item is complete.
+- `folders`: the project folders that the skills write, measured from the skill texts and scripts (checklist D6); the game files that a request names are the work of the session.
+- `rules`: `Load the godogen skills from this session; do not install them into the project with npx skills or a copy.`
+
+## Keys
+
+Paid generation reads `OPENAI_API_KEY`, `XAI_API_KEY`, `GEMINI_API_KEY` or `GOOGLE_API_KEY`, and `TRIPO_API_KEY` from the environment of the session. A key is a secret of the person: it is entered once in the settings of the plugin, which core draws from the declarations of `plugin.json`, and reaches only the environment of a godogen soul session. The way a plugin setting that is a secret reaches the environment of a soul session is a contract of core and of the agents plugin; checklist D7 reads it before any key is handled, and no key is written into a project, a log or a record.
+
+The free local generators of [godogen_assets](https://github.com/htdt/godogen_assets) need an NVIDIA GPU, so a macOS session uses Blender and the paid APIs; the skills state this, and the plugin adds no rule for it.
+
+## Surface
+
+`ui/godogen.html` is the surface page. It draws its own controls, connects each control to a declared command through the shared binder, and reports each visible state as a status. It reads the project through the files sidecar. Each function follows a route of the earlier web interface (`ui/app.py` of DocDamage/godogenwithui):
+
+| Function | Follows | What it does here |
+|---|---|---|
+| Request | `/run` | A text field and a start button send the request to the leader soul of the group in the project of the window: the surface starts the soul session through the declared commands of the agents plugin and sends the request as its first message. |
+| Session | `/status`, `/stop`, `/stream` | The surface shows the state of the soul session from its declared status and stops it through the declared stop command; the output of the session is the terminal tab of the soul. |
+| Assets | `/assets`, `/game-file`, `/document` | A gallery lists the image, audio, video and 3D files of the project, newest first, with a preview of images, audio and video and a row for each other file; the asset folder of the settings is a second source. |
+| Captures | `/assets` | The screenshots and videos that the capture recipes of `engine-guide` write, newest first. |
+| Regenerate | `/regenerate-asset`, `/asset-prompt` | A selected asset and a changed prompt go to the running soul as a message, so the one session generates the asset again. |
+| Spend | `/budget` | The costs that `asset_gen.py` reports, when it records them in the project (checklist D13). |
+
+The routes of the earlier pipeline that the current Godogen has no data or use for are closed with their reason in the checklist: the stage progress of `PLAN.md`, the system library, the runner and model routing (a soul's account and CLI own them), the folder and file pickers (the window has its project), pause, the tray launcher and the Android export.
