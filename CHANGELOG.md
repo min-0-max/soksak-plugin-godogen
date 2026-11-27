@@ -13,3 +13,4 @@
 - Links the documents of the agents plugin in its repository soksak-app/plugin-agents (D18).
 - Adds make check-session, which runs one godogen soul session with a model request in disposable folders with the token of the keychain item soksak-soul-check (D15, held).
 - Records that the asset folder of the settings is read in place and never copied into the project, and checks that the page writes nothing through the files sidecar (D10, held).
+- The soul session check passes a live run: the session reads engine-guide and html.md and writes index.html only inside the project (D15).

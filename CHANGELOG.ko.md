@@ -13,3 +13,4 @@
 - agents plugin 문서를 그 저장소 soksak-app/plugin-agents로 연결한다(D18).
 - make check-session을 추가한다. keychain 항목 soksak-soul-check의 token으로 일회용 폴더에서 model 요청을 하는 godogen 혼 세션 하나를 실행한다(D15, 보류).
 - 설정의 자원 폴더는 제자리에서 읽고 프로젝트에 복사하지 않는다고 기록하고, 페이지가 files sidecar로 아무것도 쓰지 않는지 검사한다(D10, 보류).
+- 혼 세션 검사가 실제 실행을 통과한다. 세션은 engine-guide와 html.md를 읽고 프로젝트 안에만 index.html을 쓴다(D15).
