@@ -2,7 +2,7 @@
 
 [한국어](group.ko.md)
 
-The godogen group is the maker group that this plugin contributes to the extension point `agents.makers` of the agents plugin ([maker groups](https://github.com/min-0-max/soksak-plugin-agents/blob/main/docs/spec/makers.md)). Its souls run the two Godogen skills of [sources and licenses](spec/sources.md). The surface of the plugin starts a request for a soul and shows what the souls made in the project.
+The godogen group is the maker group that this plugin contributes to the extension point `agents.makers` of the agents plugin ([maker groups](https://github.com/soksak-app/plugin-agents/blob/main/docs/spec/makers.md)). Its souls run the two Godogen skills of [sources and licenses](spec/sources.md). The surface of the plugin starts a request for a soul and shows what the souls made in the project.
 
 ## Maker folder
 

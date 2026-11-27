@@ -2,7 +2,7 @@
 
 [English](group.md)
 
-godogen group은 이 plugin이 agents plugin의 확장 지점 `agents.makers`에 제공하는 메이커 group이다([maker groups](https://github.com/min-0-max/soksak-plugin-agents/blob/main/docs/spec/makers.md)). 혼은 [원천과 라이선스](spec/sources.ko.md)의 두 Godogen skill을 실행한다. plugin의 surface는 혼에게 요청을 시작하고, 혼이 프로젝트에 만든 것을 보여 준다.
+godogen group은 이 plugin이 agents plugin의 확장 지점 `agents.makers`에 제공하는 메이커 group이다([maker groups](https://github.com/soksak-app/plugin-agents/blob/main/docs/spec/makers.md)). 혼은 [원천과 라이선스](spec/sources.ko.md)의 두 Godogen skill을 실행한다. plugin의 surface는 혼에게 요청을 시작하고, 혼이 프로젝트에 만든 것을 보여 준다.
 
 ## 메이커 폴더
 
