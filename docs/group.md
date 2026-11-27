@@ -11,8 +11,10 @@ The release build `scripts/build-release.mjs` (`make build`) reads the pin of `r
 - `plugin/.claude/skills/engine-guide/` and `plugin/.claude/skills/asset-gen/`, each with every file of the release, unchanged. A Claude Code session loads them with `--add-dir` under their own names.
 - `plugin/.agents/skills/engine-guide/` and `plugin/.agents/skills/asset-gen/`, the same files, which a codex session reads from `$HOME/.agents/skills/` with `HOME` set to the maker folder.
 - `plugin/.claude/agents/godogen/<soul>.md`, the souls of `agents/<soul>.md`.
-- `plugin/.claude-plugin/plugin.json` and `plugin/LICENSE.md`, the license of the release.
+- `plugin/LICENSE.md`, the license of the release.
 - `maker/godogen.js`, the group module: the source `src/group.js` with the data of the souls, one file with no import.
+
+The maker folder holds no plugin manifest `.claude-plugin/plugin.json`. The group has no hooks and no `bin/` folder for `--plugin-dir` to register, and codex names each skill below a plugin manifest with the plugin name, so with a manifest a codex session lists `godogen:engine-guide` in place of `engine-guide` (measured with codex 0.171.0, whose `codex-rs/ext/skills/src/loader/namespace.rs` takes the namespace from the nearest `.codex-plugin`, `.claude-plugin` or `.cursor-plugin` manifest above a skill). Claude Code 2.1.332 started with `--plugin-dir` of the maker folder without a manifest loads no plugin, reports no error, and loads the skills and souls through `--add-dir`.
 
 No file of the maker folder is written into a project: a session reads the skills from the maker folder, so the project receives no `.agents/skills/` or `.claude/skills/` copy, as `npx skills add` would make.
 

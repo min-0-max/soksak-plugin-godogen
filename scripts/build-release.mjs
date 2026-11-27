@@ -3,12 +3,14 @@
 // (docs/group.md#maker-folder):
 //   plugin/.claude/skills/<skill>/    engine-guide and asset-gen, copied with every file and its mode, unchanged
 //   plugin/.agents/skills/<skill>/    the same files, which a codex session reads from $HOME/.agents/skills/
-//   plugin/.claude-plugin/plugin.json the manifest that --plugin-dir reads
 //   plugin/LICENSE.md                 the license of the release file
 //   plugin/.claude/agents/godogen/    the souls of agents/, copied unchanged after their frontmatter is checked
 //   maker/godogen.js                  the group module: the DATA of the souls, src/group.js, then group(); it imports nothing
 // The release file must equal its sha256 pin before anything is extracted. Every check runs before the first write, so a refused
-// build writes no file. The build reads no other network address.
+// build writes no file. The build reads no other network address. The maker folder holds no plugin manifest (.claude-plugin/plugin.json):
+// the group has no hooks and no bin/ folder for --plugin-dir to register, and codex names each skill below a plugin manifest with
+// the plugin name as a namespace (codex-rs/ext/skills/src/loader/namespace.rs of codex 0.171.0), which would list godogen:engine-guide
+// in place of engine-guide.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -112,12 +114,6 @@ export function buildRelease({ releaseFile, sha256, out, agentsDir = join(ROOT, 
         cpSync(join(source, "skills", skill), join(maker, root, skill), { recursive: true, verbatimSymlinks: true });
       }
     }
-    mkdirSync(join(maker, ".claude-plugin"), { recursive: true });
-    writeFileSync(join(maker, ".claude-plugin", "plugin.json"), `${JSON.stringify({
-      name: "godogen",
-      description: "The Godogen skills engine-guide and asset-gen, loaded by the godogen maker group.",
-      license: "MIT",
-    }, null, 2)}\n`);
     cpSync(join(source, "LICENSE.md"), join(maker, "LICENSE.md"));
     mkdirSync(join(maker, AGENT_FOLDER), { recursive: true });
     for (const soul of SOULS) cpSync(join(agentsDir, `${soul.name}.md`), join(maker, AGENT_FOLDER, `${soul.name}.md`));

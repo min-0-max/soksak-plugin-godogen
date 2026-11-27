@@ -9,3 +9,4 @@
 - claude의 혼 godogen과 codex의 혼 godogen-codex, 그리고 build가 각 혼을 검사한 뒤 쓰는 group module maker/godogen.js를 추가한다(D3).
 - surface가 요구하는 mark와 icon, 오류 표시를 담은 surface 페이지, manifest와 pack test를 추가한다(D4).
 - group은 engine-guide의 capture 방법이 쓰는 폴더 screenshots/를 적는다(D6).
+- claude와 codex 혼 세션의 격리 test를 추가하고, codex가 manifest의 이름을 namespace로 붙여 skill을 나열했으므로 메이커 폴더에서 plugin manifest를 뺀다(D5).

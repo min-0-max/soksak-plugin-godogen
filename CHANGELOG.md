@@ -9,3 +9,4 @@
 - Adds the souls godogen of claude and godogen-codex of codex, and the group module maker/godogen.js, which the build writes after it checks each soul (D3).
 - Adds the mark and the icon that the surface requires, the surface page with its error display, and the manifest and pack tests (D4).
 - The group names screenshots/, the folder that the capture recipes of engine-guide write (D6).
+- Adds the isolation test of a claude and a codex soul session, and removes the plugin manifest from the maker folder, because codex listed the skills with its name as a namespace (D5).

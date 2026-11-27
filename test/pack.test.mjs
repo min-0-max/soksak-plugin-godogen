@@ -19,12 +19,12 @@ test("the packed release holds plugin.json, ui/, maker/ and plugin/, and no sour
       "package/plugin.json",
       "package/ui/godogen.html",
       "package/maker/godogen.js",
-      "package/plugin/.claude-plugin/plugin.json",
       "package/plugin/.claude/skills/engine-guide/SKILL.md",
       "package/plugin/.agents/skills/asset-gen/SKILL.md",
       "package/plugin/.claude/agents/godogen/godogen.md",
       "package/plugin/LICENSE.md",
     ]) assert.ok(files.includes(file), `the release holds no ${file}`);
+    assert.equal(files.some((entry) => entry.startsWith("package/plugin/.claude-plugin/")), false, "the release holds a plugin manifest");
     const forbidden = files.filter((entry) => /^package\/(src|scripts|test|docs|release|agents|node_modules)\//.test(entry));
     assert.deepEqual(forbidden, [], "the release holds source or test files");
   } finally {

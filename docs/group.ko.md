@@ -11,8 +11,10 @@ release build `scripts/build-release.mjs`(`make build`)는 `release/upstream.jso
 - `plugin/.claude/skills/engine-guide/`와 `plugin/.claude/skills/asset-gen/`. 각각 release의 모든 파일을 바꾸지 않고 담는다. Claude Code 세션은 `--add-dir`로 이 skill을 자기 이름으로 불러온다.
 - `plugin/.agents/skills/engine-guide/`와 `plugin/.agents/skills/asset-gen/`. 같은 파일이며, codex 세션은 `HOME`을 메이커 폴더로 두고 `$HOME/.agents/skills/`에서 읽는다.
 - `plugin/.claude/agents/godogen/<soul>.md`. `agents/<soul>.md`의 혼이다.
-- `plugin/.claude-plugin/plugin.json`과 release의 라이선스인 `plugin/LICENSE.md`.
+- release의 라이선스인 `plugin/LICENSE.md`.
 - `maker/godogen.js`. group module이며, 원천 `src/group.js`와 혼의 데이터를 담은 import 없는 한 파일이다.
+
+메이커 폴더는 plugin manifest `.claude-plugin/plugin.json`을 담지 않는다. group에는 `--plugin-dir`가 등록할 hook과 `bin/` 폴더가 없고, codex는 plugin manifest 아래의 각 skill에 plugin 이름을 붙인다. 그래서 manifest가 있으면 codex 세션은 `engine-guide` 대신 `godogen:engine-guide`를 나열한다(codex 0.171.0으로 측정했으며, 그 `codex-rs/ext/skills/src/loader/namespace.rs`는 skill 위에서 가장 가까운 `.codex-plugin`, `.claude-plugin`, `.cursor-plugin` manifest에서 namespace를 정한다). manifest 없는 메이커 폴더의 `--plugin-dir`로 시작한 Claude Code 2.1.332는 plugin을 불러오지 않고 오류도 보고하지 않으며, `--add-dir`로 skill과 혼을 불러온다.
 
 메이커 폴더의 파일은 프로젝트에 쓰지 않는다. 세션이 메이커 폴더에서 skill을 읽으므로, 프로젝트에는 `npx skills add`가 만드는 `.agents/skills/`나 `.claude/skills/` 복사본이 생기지 않는다.
 

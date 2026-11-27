@@ -72,16 +72,13 @@ test("each carried file is byte-identical to its source file and keeps its mode"
   assert.equal(statSync(join(out, "plugin", ".agents/skills/asset-gen/scripts/asset_gen.py")).mode & 0o777, 0o644);
 }));
 
-test("the build carries LICENSE.md and the manifest of --plugin-dir, and copies no other upstream file", () => withBuild(({ releaseFile, sha256, out }) => {
+test("the build carries LICENSE.md, writes no plugin manifest, and copies no other upstream file", () => withBuild(({ releaseFile, sha256, out }) => {
   buildRelease({ releaseFile, sha256, out });
   assert.equal(readFileSync(join(out, "plugin", "LICENSE.md"), "utf8"), "fixture MIT license of the upstream\n");
-  assert.deepEqual(JSON.parse(readFileSync(join(out, "plugin", ".claude-plugin", "plugin.json"), "utf8")), {
-    name: "godogen",
-    description: "The Godogen skills engine-guide and asset-gen, loaded by the godogen maker group.",
-    license: "MIT",
-  });
+  // A plugin manifest above .agents/skills makes codex list each skill as godogen:<skill> (docs/group.md#maker-folder).
+  assert.equal(existsSync(join(out, "plugin", ".claude-plugin")), false, "the maker folder holds a plugin manifest");
   const files = listFiles(join(out, "plugin")).filter((file) => !SKILL_ROOTS.some((root) => file.startsWith(`${root}/`)));
-  assert.deepEqual(files.sort(), [".claude-plugin/plugin.json", ".claude/agents/godogen/godogen-codex.md", ".claude/agents/godogen/godogen.md", "LICENSE.md"]);
+  assert.deepEqual(files.sort(), [".claude/agents/godogen/godogen-codex.md", ".claude/agents/godogen/godogen.md", "LICENSE.md"]);
 }));
 
 test("a release file whose sha256 differs from the pin is refused before anything is extracted or written", () => withBuild(({ releaseFile, out }) => {
