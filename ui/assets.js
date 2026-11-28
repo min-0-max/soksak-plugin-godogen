@@ -9,6 +9,15 @@ export const ASSET_KINDS = {
   model: ["glb", "gltf", "obj", "fbx"],
 };
 
+// The media type of each extension whose file the gallery previews: the images, audio and video. A 3D model has no preview.
+const PREVIEW_TYPES = {
+  png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", svg: "image/svg+xml",
+  wav: "audio/wav", ogg: "audio/ogg", mp3: "audio/mpeg", mp4: "video/mp4", webm: "video/webm",
+};
+
+// The media type of the preview of a file name, or undefined for a file without a preview.
+export const previewType = (name) => PREVIEW_TYPES[/\.([^./]+)$/.exec(name)?.[1].toLowerCase()];
+
 const KIND_OF = new Map(Object.entries(ASSET_KINDS).flatMap(([kind, extensions]) => extensions.map((extension) => [extension, kind])));
 
 // The kind of a file name by its extension, or undefined for a file of no asset kind.

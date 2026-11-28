@@ -2,7 +2,7 @@
 // module holds the view bridge, the one error display path of the page and the request of D8.
 import { createExpose } from "@soksak/plugin-api";
 import { createViewBridge } from "@soksak/plugin-api/view";
-import { assetRows, galleryRows, listAssetFolders, listFolderTree } from "./assets.js";
+import { assetRows, galleryRows, listAssetFolders, listFolderTree, previewType } from "./assets.js";
 import { SEND, regenerateState, regenerateText } from "./regenerate.js";
 import { END, SESSIONS, START, sessionState, startParams } from "./request.js";
 
@@ -122,9 +122,9 @@ async function startRequest({ text }) {
 const files = bridge.runtime.sidecar(FILES);
 const waiting = new Map();
 let nextRequest = 0;
-// A request with a grant reads the asset folder instead of the project (core docs/spec/sidecars.md#requests); its id names the grant.
+// A request with a grant reads the asset folder instead of the project (core docs/spec/sidecars.md#folder-grant).
 function filesRequest(operation, params, grant) {
-  const id = grant === undefined ? `godogen-${++nextRequest}` : `godogen-grant-${++nextRequest}`;
+  const id = `godogen-${++nextRequest}`;
   const reply = new Promise((resolve) => waiting.set(id, resolve));
   const sent = grant === undefined ? files.send(start.surface, { operation, id, ...params }, []) : files.send(start.surface, { operation, id, ...params }, [], { grant });
   return sent.then(() => reply, (error) => { waiting.delete(id); throw error; });
@@ -138,7 +138,13 @@ let assets = [];
 const assetWatchers = new Set();
 function showAssets() {
   assets = galleryRows(projectAssets, folderAssets);
-  gallery.replaceChildren(...assets.map(assetRow));
+  for (const row of gallery.children) previewObserver.unobserve(row);
+  const rows = assets.map(assetRow);
+  gallery.replaceChildren(...rows);
+  for (const row of rows) if (row.querySelector(".preview") !== null) previewObserver.observe(row);
+  // A preview of an asset that the listing no longer holds is forgotten.
+  const listed = new Set(assets.map(previewKey));
+  for (const key of previews.keys()) if (!listed.has(key)) previews.delete(key);
   // A selected asset that the listing no longer holds is no longer selected.
   if (selected !== null && !assets.some((row) => sameAsset(selected, row))) selected = null;
   showRegenerate();
@@ -193,7 +199,39 @@ function onFilesMessage(body) {
   resolve(body);
 }
 
-// One row of the gallery: the kind and the path of the asset; the row names its source and its kind.
+// The previews of the gallery, by source, path and modification time, so a drawing of the rows again reads no preview twice: each holds
+// the data address of the bytes, or the pending read. The bytes stay base64 as readBytes answers them, so the page decodes nothing.
+const previews = new Map();
+const previewKey = (asset) => `${asset.source}\n${asset.path}\n${asset.modified}`;
+const previewElement = { image: "img", audio: "audio", video: "video" };
+function showPreview(element, asset) {
+  const key = previewKey(asset);
+  let preview = previews.get(key);
+  if (preview === undefined) {
+    const read = filesRequest("readBytes", { path: asset.path }, asset.source === "folder" ? ASSET_FOLDER : undefined).then((reply) => {
+      if (typeof reply?.error === "string") throw new Error(`readBytes ${asset.path}: ${reply.error}`);
+      if (typeof reply?.data !== "string") throw new Error(`readBytes ${asset.path}: the reply has no data`);
+      return `data:${previewType(asset.path)};base64,${reply.data}`;
+    });
+    preview = read;
+    previews.set(key, preview);
+    // A refused read is reported once and read again at the next listing that draws the row.
+    read.catch(() => previews.delete(key));
+  }
+  Promise.resolve(preview).then((address) => { element.src = address; }, (error) => showError(ASSETS_STATUS, error));
+}
+// A row with a preview is observed until it enters the view, and its preview is read then (IntersectionObserver).
+const previewObserver = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    previewObserver.unobserve(entry.target);
+    const row = entry.target;
+    showPreview(row.querySelector(".preview"), assets.find((asset) => asset.source === row.dataset.source && asset.path === row.dataset.path));
+  }
+});
+
+// One row of the gallery: the preview of an image, audio or video, the kind and the path of the asset; the row names its source and its
+// kind.
 function assetRow(asset) {
   const row = document.createElement("li");
   row.dataset.source = asset.source;
@@ -206,6 +244,12 @@ function assetRow(asset) {
   const path = document.createElement("span");
   path.className = "path";
   path.textContent = asset.path;
+  if (previewType(asset.path) !== undefined && previewElement[asset.kind] !== undefined) {
+    const preview = document.createElement(previewElement[asset.kind]);
+    preview.className = "preview";
+    if (asset.kind !== "image") preview.controls = true;
+    row.append(preview);
+  }
   row.append(kind, " ", path);
   return row;
 }

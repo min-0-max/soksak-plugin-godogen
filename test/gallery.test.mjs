@@ -21,7 +21,7 @@ test("plugin.json declares the status godogen.assets", async () => {
 
 test("the page lists the asset folders of the project, watches them and reports the assets newest first", async () => {
   const { view, status, requests } = await openPage({ folders: { ...PROJECT } });
-  assert.deepEqual(requests.filter((body) => body.operation === "list" && !body.id.startsWith("godogen-grant-")).map((body) => body.path), ["", "assets", "assets/sprites", "src"]);
+  assert.deepEqual(requests.filter((body) => body.operation === "list" && body.grant === undefined).map((body) => body.path), ["", "assets", "assets/sprites", "src"]);
   assert.deepEqual(requests.filter((body) => body.operation === "watch").map((body) => body.paths), [["", "assets", "assets/sprites", "src"]]);
   assert.deepEqual(await status("godogen.assets"), { assets: [
     { source: "project", path: "assets/hero.png", kind: "image", modified: 4 },
@@ -55,12 +55,12 @@ test("the page lists the asset folder of the settings at its start and at each c
     folders: { ...PROJECT },
     grantFolders: { "": [folder("pack"), file("coin.wav", 6)], pack: [file("tree.glb", 3)] },
   });
-  const grantLists = () => requests.filter((body) => body.operation === "list" && body.id.startsWith("godogen-grant-")).map((body) => body.path);
+  const grantLists = () => requests.filter((body) => body.operation === "list" && body.grant === "assetFolder").map((body) => body.path);
   assert.deepEqual(grantLists(), ["", "pack"]);
   assert.deepEqual((await status("godogen.assets")).assets.map(({ source, path }) => `${source} ${path}`),
     ["folder coin.wav", "project assets/hero.png", "folder pack/tree.glb", "project assets/sprites/tile.png"]);
   // A grant request holds no watch, so the page sends none for the asset folder.
-  assert.ok(requests.filter((body) => body.operation === "watch").every((body) => body.id.startsWith("godogen-") && !body.id.startsWith("godogen-grant-")));
+  assert.ok(requests.filter((body) => body.operation === "watch").every((body) => body.grant === undefined));
   grantFolders[""] = [file("coin.wav", 6), file("gem.png", 8)];
   await view.change.settings({ assetFolder: "~/other-assets" });
   await settle(view);
@@ -90,4 +90,67 @@ test("the page draws one row per asset with its kind and its path, newest first,
 test("plugin.json declares the element godogen.assets.list, the list of the gallery", async () => {
   const { manifest } = await import("./fixtures/page.mjs");
   assert.ok(manifest.exposes.element.some((entry) => entry.name === "godogen.assets.list"));
+});
+
+// The preview of a row (checklist D10-5): a row of an image, audio or video reads its bytes through readBytes when it enters the view, with
+// the grant for a row of the asset folder, and shows them in an img, audio or video element. jsdom lays nothing out, so the layout gives
+// each row a rectangle by its index, 40 pixels high, in a view 100 pixels high; a scroll moves the rows by the scroll offset.
+function rowLayout() {
+  const state = { offset: 0 };
+  const rect = (element) => {
+    const index = element.tagName === "LI" ? [...element.parentElement.children].indexOf(element) : -1;
+    const top = index < 0 ? 0 : index * 40 - state.offset;
+    return { x: 0, y: top, left: 0, top, width: 300, height: 40, right: 300, bottom: top + 40 };
+  };
+  return { state, layout: { width: 300, height: 100, rect } };
+}
+const previewOf = (view, path) => {
+  const preview = view.window.document.querySelector(`#godogen-assets > li[data-path="${path}"] .preview`);
+  return preview === null ? null : `${preview.tagName.toLowerCase()} ${preview.getAttribute("src")}`;
+};
+
+test("a row of an image, audio or video reads its preview when it enters the view, and a model row reads none", async () => {
+  const { state, layout } = rowLayout();
+  const { view, requests } = await openPage({
+    layout,
+    folders: { "": [folder("assets")], assets: [file("e.png", 9), file("d.glb", 8), file("c.ogg", 7), file("b.mp4", 6), file("a.webp", 5)] },
+    bytes: { "assets/e.png": "UE5H", "assets/c.ogg": "T2dn", "assets/b.mp4": "AAAA", "assets/a.webp": "UklG" },
+  });
+  const reads = () => requests.filter((body) => body.operation === "readBytes").map((body) => body.path);
+  // The rows at the indexes 0 to 2 touch the view of 100 pixels; the rows at 3 and 4 start below it.
+  assert.deepEqual(reads(), ["assets/e.png", "assets/c.ogg"]);
+  assert.equal(previewOf(view, "assets/e.png"), "img data:image/png;base64,UE5H");
+  assert.equal(previewOf(view, "assets/d.glb"), null);
+  assert.equal(previewOf(view, "assets/c.ogg"), "audio data:audio/ogg;base64,T2dn");
+  assert.equal(previewOf(view, "assets/b.mp4"), "video null");
+  state.offset = 100;
+  view.window.document.dispatchEvent(new view.window.Event("scroll"));
+  await settle(view);
+  assert.deepEqual(reads(), ["assets/e.png", "assets/c.ogg", "assets/b.mp4", "assets/a.webp"]);
+  assert.equal(previewOf(view, "assets/b.mp4"), "video data:video/mp4;base64,AAAA");
+  assert.equal(previewOf(view, "assets/a.webp"), "img data:image/webp;base64,UklG");
+  // A row that read its preview reads it once: a scroll back reads nothing again.
+  state.offset = 0;
+  view.window.document.dispatchEvent(new view.window.Event("scroll"));
+  await settle(view);
+  assert.equal(reads().length, 4);
+  assert.deepEqual(view.observed.errors, []);
+  await view.close();
+});
+
+test("a row of the asset folder reads its preview through the grant, and a refused read goes through the error display", async () => {
+  const { layout } = rowLayout();
+  const { view, requests } = await openPage({
+    layout,
+    folders: { "": [folder("assets")], assets: [file("gone.png", 2)] },
+    // The listing names gone.png, and the file is gone when the row reads it.
+    gone: ["assets/gone.png"],
+    grantFolders: { "": [file("coin.png", 3)] },
+    grantBytes: { "coin.png": "iVBO" },
+  });
+  const reads = requests.filter((body) => body.operation === "readBytes").map(({ path, grant }) => `${grant ?? "project"} ${path}`);
+  assert.deepEqual(reads, ["assetFolder coin.png", "project assets/gone.png"]);
+  assert.equal(previewOf(view, "coin.png"), "img data:image/png;base64,iVBO");
+  assert.deepEqual(view.observed.errors, ["surface tab-1 godogen.assets: readBytes assets/gone.png: not a regular file: assets/gone.png"]);
+  await view.close();
 });
