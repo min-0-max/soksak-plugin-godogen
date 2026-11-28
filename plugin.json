@@ -47,7 +47,8 @@
       { "name": "godogen.request.text", "description": "The request field: Enter runs godogen.request.start with its text." },
       { "name": "godogen.request.start", "description": "The start button: runs godogen.request.start with the text of the request field." },
       { "name": "godogen.session.state", "description": "The state line of the started soul session." },
-      { "name": "godogen.session.stop", "description": "The stop button: runs godogen.session.stop. Disabled while no started session runs." }
+      { "name": "godogen.session.stop", "description": "The stop button: runs godogen.session.stop. Disabled while no started session runs." },
+      { "name": "godogen.assets.list", "description": "The list of the gallery: one row per asset of the status godogen.assets, with its kind and its path." }
     ]
   },
   "settings": [

@@ -16,6 +16,8 @@ const FILES = "@soksak/sidecar-files";
 const ASSETS_STATUS = "godogen.assets";
 // The global folder setting of the gallery, which the files sidecar reads through the folder grant of plugin.json.
 const ASSET_FOLDER = "assetFolder";
+// The text of each asset kind in a row of the gallery, the words of docs/group.ko.md.
+const KIND_TEXT = { image: "그림", audio: "소리", video: "영상", model: "3D" };
 
 // Errors of this page go through the one display path of the view: the bridge writes each one to the application log.
 const bridge = createViewBridge({
@@ -102,6 +104,7 @@ let assets = [];
 const assetWatchers = new Set();
 function showAssets() {
   assets = galleryRows(projectAssets, folderAssets);
+  gallery.replaceChildren(...assets.map(assetRow));
   for (const watcher of assetWatchers) watcher(assets);
 }
 let listing = null;
@@ -153,6 +156,21 @@ function onFilesMessage(body) {
   resolve(body);
 }
 
+// One row of the gallery: the kind and the path of the asset; the row names its source and its kind.
+function assetRow(asset) {
+  const row = document.createElement("li");
+  row.dataset.source = asset.source;
+  row.dataset.kind = asset.kind;
+  const kind = document.createElement("span");
+  kind.className = "kind";
+  kind.textContent = KIND_TEXT[asset.kind];
+  const path = document.createElement("span");
+  path.className = "path";
+  path.textContent = asset.path;
+  row.append(kind, " ", path);
+  return row;
+}
+
 const root = document.getElementById("godogen");
 const field = document.createElement("input");
 field.type = "text";
@@ -165,7 +183,10 @@ const stop = document.createElement("button");
 stop.type = "button";
 stop.textContent = "멈춤";
 stop.disabled = true;
-root.append(field, button, stateLine, stop);
+const gallery = document.createElement("ul");
+gallery.id = "godogen-assets";
+gallery.setAttribute("aria-label", "자원");
+root.append(field, button, stateLine, stop, gallery);
 
 // The exposure port of the page: commands are registered through the command layer of the view bridge, so a command registration of the
 // exposure sends nothing; statuses and elements go through bridge.exposure.register.
@@ -191,6 +212,7 @@ await Promise.all([
   exposure.element("godogen.session.state", stateLine),
   exposure.element("godogen.session.stop", stop),
   exposure.bind(stop, SESSION_STOP, {}, { failed: (error) => showError("godogen.session", error) }),
+  exposure.element("godogen.assets.list", gallery),
 ]).catch(refused);
 bridge.runtime.status.watch(SESSIONS, (value) => { sessions = value; showSession(); });
 await exposure.status(ASSETS_STATUS, () => ({ assets }), (listener) => {

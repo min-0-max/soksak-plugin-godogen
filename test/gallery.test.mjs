@@ -1,4 +1,4 @@
-// Checks the asset listing of the surface page (docs/group.md#surface, checklist D10-2) in the view test host: the page lists assets/ and
+// Checks the asset listing of the surface page (docs/group.md#surface, checklists D10-2 to D10-4) in the view test host: the page lists assets/ and
 // src/assets/ of the project through its files sidecar session, watches every listed folder, reports the assets in the status
 // godogen.assets, and lists again on each change message of a watched folder, without a timer.
 import assert from "node:assert/strict";
@@ -69,4 +69,25 @@ test("the page lists the asset folder of the settings at its start and at each c
     ["folder gem.png", "folder coin.wav", "project assets/hero.png", "project assets/sprites/tile.png"]);
   assert.deepEqual(view.observed.errors, []);
   await view.close();
+});
+
+// The gallery draws one row per asset with its kind and its path, in the order of the status godogen.assets (checklist D10-4). The kind
+// text is the word of docs/group.ko.md for the kind.
+const rowTexts = (view) => [...view.window.document.querySelectorAll("#godogen-assets > li")]
+  .map((row) => `${row.dataset.source} ${row.dataset.kind} ${row.querySelector(".kind").textContent} ${row.querySelector(".path").textContent}`);
+
+test("the page draws one row per asset with its kind and its path, newest first, and draws the rows again at each listing", async () => {
+  const { view, folders } = await openPage({ folders: { ...PROJECT }, grantFolders: { "": [file("coin.wav", 3)] } });
+  assert.deepEqual(rowTexts(view), ["project image 그림 assets/hero.png", "folder audio 소리 coin.wav", "project image 그림 assets/sprites/tile.png"]);
+  folders.assets = [folder("sprites"), file("hero.png", 4), file("boss.glb", 7)];
+  view.sidecarMessage(FILES, SURFACE, { body: { changed: "assets" } });
+  await settle(view);
+  assert.deepEqual(rowTexts(view), ["project model 3D assets/boss.glb", "project image 그림 assets/hero.png", "folder audio 소리 coin.wav", "project image 그림 assets/sprites/tile.png"]);
+  assert.deepEqual(view.observed.errors, []);
+  await view.close();
+});
+
+test("plugin.json declares the element godogen.assets.list, the list of the gallery", async () => {
+  const { manifest } = await import("./fixtures/page.mjs");
+  assert.ok(manifest.exposes.element.some((entry) => entry.name === "godogen.assets.list"));
 });

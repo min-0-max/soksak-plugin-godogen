@@ -4,6 +4,7 @@
 
 ## 0.0.1
 
+- D10-4: The surface draws the gallery as the element `godogen.assets.list`, one row per asset with the word of its kind and its path, newest first.
 - D10-3: The global Folder setting `assetFolder` (자원 폴더, `~/godogen-assets` by default) and its folder grant of the files sidecar are declared; the surface lists that folder through the grant at its start and at each change of the settings, and the gallery rows name their source.
 - D10-2: The surface lists `assets/` and `src/assets/` of the project with the folders below them through its files sidecar session, watches every listed folder, lists again on each change, and reports the assets in the status `godogen.assets`.
 - D10-1: The asset model `ui/assets.js` lists the image, audio, video and 3D files of the files sidecar listings by their kind, newest first, and the capture model uses the same listing.
