@@ -4,6 +4,7 @@
 
 ## 0.0.1
 
+- F1250-6: `plugin.json` declares `maker` as `soksak`, the publisher of the release organisation.
 - Adds the repository: the manifest, the pin of the Godogen source, the design of the group and the surface, and the checklist (D1).
 - Adds the release build, which checks the pinned release file and copies engine-guide and asset-gen unchanged into the skill folders of Claude Code and codex (D2).
 - Adds the souls godogen of claude and godogen-codex of codex, and the group module maker/godogen.js, which the build writes after it checks each soul (D3).

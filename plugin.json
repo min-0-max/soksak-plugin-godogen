@@ -2,6 +2,7 @@
   "id": "godogen",
   "name": "godogen",
   "description": "The Godogen souls of the agents plugin and the godogen surface that starts a game, shows its assets and its captures.",
+  "maker": "soksak",
   "mark": "godogen",
   "icon": "<rect x=\"1.5\" y=\"4.5\" width=\"13\" height=\"7\" rx=\"3.5\"/><path d=\"M4.5 7v2M3.5 8h2\"/><circle cx=\"10.5\" cy=\"7.5\" r=\".75\"/><circle cx=\"12\" cy=\"9\" r=\".75\"/>",
   "surface": {

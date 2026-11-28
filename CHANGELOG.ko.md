@@ -4,6 +4,7 @@
 
 ## 0.0.1
 
+- F1250-6: `plugin.json`이 `maker`를 `soksak`으로 선언한다. 배포 조직의 publisher다.
 - 저장소를 추가한다. manifest, Godogen 원천의 pin, group과 surface의 설계, checklist를 담는다(D1).
 - release build를 추가한다. pin한 release 파일을 검사하고 engine-guide와 asset-gen을 바꾸지 않고 Claude Code와 codex의 skill 폴더에 복사한다(D2).
 - claude의 혼 godogen과 codex의 혼 godogen-codex, 그리고 build가 각 혼을 검사한 뒤 쓰는 group module maker/godogen.js를 추가한다(D3).
