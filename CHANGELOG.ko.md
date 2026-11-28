@@ -4,6 +4,7 @@
 
 ## 0.0.1
 
+- D8: surface가 `godogen.request.start`에 연결한 요청 입력 칸과 시작 버튼을 그린다. command는 `agents.session.start`로 `godogen`의 leader 혼 세션을 요청을 첫 메시지로 하여 시작한다. status `godogen.request`가 상태를 알리고, 빈 요청은 오류 표시로 거부한다.
 - D11-1: `ui/captures.js`는 capture recipe의 결과 폴더 `screenshots/result`와 `screenshots/result/0`의 PNG frame과 MP4 video를 files sidecar `list`의 `modified` 시각으로 최신순으로 나열한다.
 - F1250-6: `plugin.json`이 `maker`를 `soksak`으로 선언한다. 배포 조직의 publisher다.
 - 저장소를 추가한다. manifest, Godogen 원천의 pin, group과 surface의 설계, checklist를 담는다(D1).

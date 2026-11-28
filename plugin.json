@@ -11,6 +11,27 @@
       "page": "ui/godogen.html"
     }
   },
+  "exposes": {
+    "status": [
+      {
+        "name": "godogen.request",
+        "description": "The state of the request of the surface: idle before a start, starting while agents.session.start runs, started with the session of the leader soul, and refused with the text of a refused start.",
+        "schema": { "type": "object", "properties": { "state": { "type": "string", "enum": ["idle", "starting", "started", "refused"] }, "session": { "type": "string" }, "error": { "type": "string" } }, "required": ["state"] }
+      }
+    ],
+    "commands": [
+      {
+        "name": "godogen.request.start",
+        "description": "Starts the leader soul session of the group godogen in the project of the window through agents.session.start, with the request text as its first message. An empty text is refused.",
+        "params": { "type": "object", "properties": { "text": { "type": "string" } }, "required": ["text"] },
+        "result": { "type": "object", "properties": { "session": { "type": "string" } }, "required": ["session"] }
+      }
+    ],
+    "element": [
+      { "name": "godogen.request.text", "description": "The request field: Enter runs godogen.request.start with its text." },
+      { "name": "godogen.request.start", "description": "The start button: runs godogen.request.start with the text of the request field." }
+    ]
+  },
   "dependencies": {
     "@soksak/plugin-agents": ">=0.0.5",
     "@soksak/sidecar-files": ">=0.0.12"
