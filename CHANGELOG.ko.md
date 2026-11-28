@@ -4,6 +4,7 @@
 
 ## 0.0.1
 
+- D10-1: 자원 model `ui/assets.js`가 files sidecar 나열의 그림, 소리, 영상, 3D 파일을 종류별로 최신순으로 나열하고, capture model도 같은 나열을 쓴다.
 - D9: surface가 자기가 시작한 혼 세션의 상태를 `agents.session.status`에서 읽어 status `godogen.session`으로 보이고, stop 버튼이 `agents.session.end`로 그 세션을 끝낸다.
 - D8: surface가 `godogen.request.start`에 연결한 요청 입력 칸과 시작 버튼을 그린다. command는 `agents.session.start`로 `godogen`의 leader 혼 세션을 요청을 첫 메시지로 하여 시작한다. status `godogen.request`가 상태를 알리고, 빈 요청은 오류 표시로 거부한다.
 - D11-1: `ui/captures.js`는 capture recipe의 결과 폴더 `screenshots/result`와 `screenshots/result/0`의 PNG frame과 MP4 video를 files sidecar `list`의 `modified` 시각으로 최신순으로 나열한다.
