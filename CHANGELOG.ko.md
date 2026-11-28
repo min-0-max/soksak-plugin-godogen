@@ -4,6 +4,7 @@
 
 ## 0.0.1
 
+- D11-2: surface가 프로젝트 capture 폴더의 frame과 영상을 최신순으로 element `godogen.captures.list`에 미리보기와 함께 그리고, status `godogen.captures`로 알리며, capture 폴더를 자원 폴더와 함께 watch한다.
 - D10-5: 그림, 소리, 영상의 갤러리 행은 보이는 영역에 들어올 때 `readBytes`로 byte를 읽고, 자원 폴더의 행은 grant로 읽으며, 미리보기를 보인다.
 - D17: window check `e2e/godogen-surface.test.mjs`와 `make check-app`이 plugin을 release에서 일회용 configuration directory에 설치하고, agents가 group godogen을 두 혼과 leader와 함께 나열하는지, godogen surface의 요청이 leader 혼 session을 시작하는지 검사한다. `@soksak/window-check`는 development dependency이다.
 - D16: CI와 release workflow가 moai plugin의 build-machine 줄을 가진다. 이 줄은 plugin에 없는 build와 smoke 실행을 건너뛴다.

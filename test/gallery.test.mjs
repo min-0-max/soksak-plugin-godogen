@@ -21,7 +21,8 @@ test("plugin.json declares the status godogen.assets", async () => {
 
 test("the page lists the asset folders of the project, watches them and reports the assets newest first", async () => {
   const { view, status, requests } = await openPage({ folders: { ...PROJECT } });
-  assert.deepEqual(requests.filter((body) => body.operation === "list" && body.grant === undefined).map((body) => body.path), ["", "assets", "assets/sprites", "src"]);
+  // The last listing of the root is the walk of the capture folders (checklist D11-2), which finds no screenshots folder.
+  assert.deepEqual(requests.filter((body) => body.operation === "list" && body.grant === undefined).map((body) => body.path), ["", "assets", "assets/sprites", "src", ""]);
   assert.deepEqual(requests.filter((body) => body.operation === "watch").map((body) => body.paths), [["", "assets", "assets/sprites", "src"]]);
   assert.deepEqual(await status("godogen.assets"), { assets: [
     { source: "project", path: "assets/hero.png", kind: "image", modified: 4 },

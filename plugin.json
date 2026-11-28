@@ -29,6 +29,11 @@
         "schema": { "type": "object", "properties": { "state": { "type": "string", "enum": ["none", "running", "ended"] }, "session": { "type": "string" } }, "required": ["state"] }
       },
       {
+        "name": "godogen.captures",
+        "description": "The captures of the project, newest first: the PNG frames and MP4 videos that the capture recipes of engine-guide write under screenshots/result/ and screenshots/result/0/, with the path, the kind and the modification time of each.",
+        "schema": { "type": "object", "properties": { "captures": { "type": "array", "items": { "type": "object", "properties": { "path": { "type": "string" }, "kind": { "type": "string", "enum": ["image", "video"] }, "modified": { "type": "integer" } }, "required": ["path", "kind", "modified"] } } }, "required": ["captures"] }
+      },
+      {
         "name": "godogen.regenerate",
         "description": "The regeneration control: the selected asset of the gallery or null, and whether a regeneration can be sent, which needs a running soul session that the surface started and a selected asset; otherwise the reason.",
         "schema": { "type": "object", "properties": { "selected": { "type": ["object", "null"], "properties": { "source": { "type": "string", "enum": ["project", "folder"] }, "path": { "type": "string" } }, "required": ["source", "path"] }, "ready": { "type": "boolean" }, "reason": { "type": "string", "enum": ["no soul session runs", "no asset is selected"] } }, "required": ["selected", "ready"] }
@@ -66,6 +71,7 @@
       { "name": "godogen.session.state", "description": "The state line of the started soul session." },
       { "name": "godogen.session.stop", "description": "The stop button: runs godogen.session.stop. Disabled while no started session runs." },
       { "name": "godogen.assets.list", "description": "The list of the gallery: one row per asset of the status godogen.assets, with its kind and its path. A click on a row runs godogen.asset.select for its asset." },
+      { "name": "godogen.captures.list", "description": "The capture list: one row per capture of the status godogen.captures, with its preview, its kind and its path." },
       { "name": "godogen.regenerate.text", "description": "The prompt field of the regeneration: Enter runs godogen.asset.regenerate with its text." },
       { "name": "godogen.regenerate.start", "description": "The regenerate button: runs godogen.asset.regenerate with the text of the prompt field. Disabled while the status godogen.regenerate is not ready." }
     ]

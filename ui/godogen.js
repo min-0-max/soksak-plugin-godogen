@@ -3,6 +3,7 @@
 import { createExpose } from "@soksak/plugin-api";
 import { createViewBridge } from "@soksak/plugin-api/view";
 import { assetRows, galleryRows, listAssetFolders, listFolderTree, previewType } from "./assets.js";
+import { captureRows, listCaptureFolders } from "./captures.js";
 import { SEND, regenerateState, regenerateText } from "./regenerate.js";
 import { END, SESSIONS, START, sessionState, startParams } from "./request.js";
 
@@ -15,6 +16,7 @@ const SESSION_STATUS = "godogen.session";
 const STATE_TEXT = { none: "", running: "실행 중", ended: "끝남" };
 const FILES = "@soksak/sidecar-files";
 const ASSETS_STATUS = "godogen.assets";
+const CAPTURES_STATUS = "godogen.captures";
 // The global folder setting of the gallery, which the files sidecar reads through the folder grant of plugin.json.
 const ASSET_FOLDER = "assetFolder";
 // The text of each asset kind in a row of the gallery, the words of docs/group.ko.md.
@@ -136,28 +138,46 @@ let projectAssets = [];
 let folderAssets = [];
 let assets = [];
 const assetWatchers = new Set();
+// Draws the rows of a list again: the rows of the earlier drawing are no longer observed, and each new row with a preview is.
+function drawRows(list, rows) {
+  for (const row of list.children) previewObserver.unobserve(row);
+  list.replaceChildren(...rows);
+  for (const row of rows) if (row.querySelector(".preview") !== null) previewObserver.observe(row);
+  // A preview of an asset or a capture that the listings no longer hold is forgotten.
+  const listed = new Set([...assets, ...captures].map(previewKey));
+  for (const key of previews.keys()) if (!listed.has(key)) previews.delete(key);
+}
 function showAssets() {
   assets = galleryRows(projectAssets, folderAssets);
-  for (const row of gallery.children) previewObserver.unobserve(row);
-  const rows = assets.map(assetRow);
-  gallery.replaceChildren(...rows);
-  for (const row of rows) if (row.querySelector(".preview") !== null) previewObserver.observe(row);
-  // A preview of an asset that the listing no longer holds is forgotten.
-  const listed = new Set(assets.map(previewKey));
-  for (const key of previews.keys()) if (!listed.has(key)) previews.delete(key);
+  drawRows(gallery, assets.map(assetRow));
   // A selected asset that the listing no longer holds is no longer selected.
   if (selected !== null && !assets.some((row) => sameAsset(selected, row))) selected = null;
   showRegenerate();
   for (const watcher of assetWatchers) watcher(assets);
 }
+// The captures of the project, newest first, which the status godogen.captures reports; a capture is a project file, so its row reads
+// its preview without a grant.
+let captures = [];
+const captureWatchers = new Set();
+function showCaptures() {
+  drawRows(captureList, captures.map((capture) => mediaRow({ source: "project", ...capture })));
+  for (const watcher of captureWatchers) watcher(captures);
+}
+
+// The project is listed for its asset folders and its capture folders, and one watch request watches the folders of both, because a
+// watch request replaces the watched paths of the session (files sidecar docs/spec/files.md).
 let listing = null;
 let listAgain = false;
 async function listProjectAssets() {
-  const { listings, watched } = await listAssetFolders((path) => filesRequest("list", { path }));
-  const reply = await filesRequest("watch", { paths: watched });
+  const list = (path) => filesRequest("list", { path });
+  const found = await listAssetFolders(list);
+  const shot = await listCaptureFolders(list);
+  const reply = await filesRequest("watch", { paths: [...new Set([...found.watched, ...shot.watched])] });
   if (typeof reply?.error === "string") throw new Error(`watch: ${reply.error}`);
-  projectAssets = assetRows(listings);
+  projectAssets = assetRows(found.listings);
+  captures = captureRows(shot.listings);
   showAssets();
+  showCaptures();
 }
 
 // The asset folder is listed at the start of the page and at each change of its setting: a grant request holds no watch, so a change
@@ -226,31 +246,40 @@ const previewObserver = new IntersectionObserver((entries) => {
     if (!entry.isIntersecting) continue;
     previewObserver.unobserve(entry.target);
     const row = entry.target;
-    showPreview(row.querySelector(".preview"), assets.find((asset) => asset.source === row.dataset.source && asset.path === row.dataset.path));
+    showPreview(row.querySelector(".preview"), rowItems.get(row));
   }
 });
 
-// One row of the gallery: the preview of an image, audio or video, the kind and the path of the asset; the row names its source and its
-// kind.
-function assetRow(asset) {
+// The asset or capture of each drawn row, which the preview of the row reads.
+const rowItems = new WeakMap();
+// One row of the gallery or of the capture list: the preview of an image, audio or video, the kind and the path of the item; the row names
+// its source, its kind and its path.
+function mediaRow(item) {
   const row = document.createElement("li");
-  row.dataset.source = asset.source;
-  row.dataset.kind = asset.kind;
-  row.dataset.path = asset.path;
-  exposure.mark(row, ASSET_SELECT, { source: asset.source, path: asset.path }).catch((error) => showError(REGENERATE_STATUS, error));
+  rowItems.set(row, item);
+  row.dataset.source = item.source;
+  row.dataset.kind = item.kind;
+  row.dataset.path = item.path;
   const kind = document.createElement("span");
   kind.className = "kind";
-  kind.textContent = KIND_TEXT[asset.kind];
+  kind.textContent = KIND_TEXT[item.kind];
   const path = document.createElement("span");
   path.className = "path";
-  path.textContent = asset.path;
-  if (previewType(asset.path) !== undefined && previewElement[asset.kind] !== undefined) {
-    const preview = document.createElement(previewElement[asset.kind]);
+  path.textContent = item.path;
+  if (previewType(item.path) !== undefined && previewElement[item.kind] !== undefined) {
+    const preview = document.createElement(previewElement[item.kind]);
     preview.className = "preview";
-    if (asset.kind !== "image") preview.controls = true;
+    if (item.kind !== "image") preview.controls = true;
     row.append(preview);
   }
   row.append(kind, " ", path);
+  return row;
+}
+
+// A row of the gallery is a row whose click selects its asset (godogen.asset.select).
+function assetRow(asset) {
+  const row = mediaRow(asset);
+  exposure.mark(row, ASSET_SELECT, { source: asset.source, path: asset.path }).catch((error) => showError(REGENERATE_STATUS, error));
   return row;
 }
 
@@ -278,7 +307,10 @@ regenerateButton.type = "button";
 regenerateButton.id = "godogen-regenerate";
 regenerateButton.textContent = "다시 생성";
 regenerateButton.disabled = true;
-root.append(field, button, stateLine, stop, gallery, regenerateField, regenerateButton);
+const captureList = document.createElement("ul");
+captureList.id = "godogen-captures";
+captureList.setAttribute("aria-label", "캡처");
+root.append(field, button, stateLine, stop, gallery, regenerateField, regenerateButton, captureList);
 
 // The exposure port of the page: commands are registered through the command layer of the view bridge, so a command registration of the
 // exposure sends nothing; statuses and elements go through bridge.exposure.register.
@@ -310,6 +342,7 @@ await Promise.all([
   exposure.command(ASSET_REGENERATE, regenerateAsset), bridge.commands.register(ASSET_REGENERATE, regenerateAsset),
   exposure.status(REGENERATE_STATUS, () => regenerate, (listener) => { regenerateWatchers.add(listener); return () => { regenerateWatchers.delete(listener); }; }),
   exposure.element("godogen.regenerate.text", regenerateField),
+  exposure.element("godogen.captures.list", captureList),
   exposure.element("godogen.regenerate.start", regenerateButton),
   exposure.bind(regenerateField, ASSET_REGENERATE, () => ({ prompt: regenerateField.value }), { event: "keydown", when: (event) => event.key === "Enter", failed: (error) => showError(REGENERATE_STATUS, error) }),
   exposure.bind(regenerateButton, ASSET_REGENERATE, () => ({ prompt: regenerateField.value }), { failed: (error) => showError(REGENERATE_STATUS, error) }),
@@ -319,6 +352,11 @@ await exposure.status(ASSETS_STATUS, () => ({ assets }), (listener) => {
   const watcher = () => listener({ assets });
   assetWatchers.add(watcher);
   return () => { assetWatchers.delete(watcher); };
+}).catch(refused);
+await exposure.status(CAPTURES_STATUS, () => ({ captures }), (listener) => {
+  const watcher = () => listener({ captures });
+  captureWatchers.add(watcher);
+  return () => { captureWatchers.delete(watcher); };
 }).catch(refused);
 // Without a project the page has no files session, so it lists no project asset.
 if (start.project?.root) {

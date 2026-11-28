@@ -53,7 +53,7 @@ export const PROJECT_ASSET_FOLDERS = ["assets", "src/assets"];
 // A listing walk through list(path), which answers the reply of the files sidecar list for a path relative to the root of the walk.
 // read lists one folder and names it as watched; tree lists a folder and every folder below it. A refused listing fails the walk with
 // its error and the folder.
-function walker(list) {
+export function walker(list) {
   const listings = [];
   const watched = [];
   const name = (path) => (path === "" ? "the root" : path);

@@ -2,7 +2,7 @@
 // write, and the order newest first of the frames and videos that the files sidecar lists in them.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { CAPTURE_FOLDERS, captureRows } from "../ui/captures.js";
+import { CAPTURE_FOLDERS, captureRows, listCaptureFolders } from "../ui/captures.js";
 
 const listing = (entries) => ({ id: "1", entries });
 
@@ -48,4 +48,35 @@ test("captureRows refuses a reply with an error, without entries, or with an ent
     /files sidecar list reply of screenshots\/result has no entries/);
   assert.throws(() => captureRows([{ folder: "screenshots/result", reply: listing([{ name: "frame.png", directory: false }]) }]),
     /entry screenshots\/result\/frame.png has no integer modified time/);
+});
+
+// A list function over a table of folders, which records each listed path; a path that the table does not hold is refused as the files
+// sidecar refuses a missing folder.
+function tableList(table) {
+  const listed = [];
+  const list = async (path) => {
+    listed.push(path);
+    return Object.hasOwn(table, path) ? { id: "1", entries: table[path] } : { id: "1", error: `lstat ${path}: no such file or directory` };
+  };
+  return { list, listed };
+}
+const dir = (name) => ({ name, directory: true, modified: 1 });
+const png = (name, modified) => ({ name, directory: false, modified });
+
+test("listCaptureFolders lists the capture folders that the project holds, descending only into folders that their parents name", async () => {
+  const { list, listed } = tableList({
+    "": [dir("screenshots")], screenshots: [dir("result")], "screenshots/result": [dir("0"), png("frame1.png", 3)], "screenshots/result/0": [png("frame2.png", 4)],
+  });
+  const { listings, watched } = await listCaptureFolders(list);
+  assert.deepEqual(listed, ["", "screenshots", "screenshots/result", "screenshots/result/0"]);
+  assert.deepEqual(watched, ["", "screenshots", "screenshots/result", "screenshots/result/0"]);
+  assert.deepEqual(captureRows(listings).map((row) => row.path), ["screenshots/result/0/frame2.png", "screenshots/result/frame1.png"]);
+});
+
+test("listCaptureFolders lists nothing below a folder that the project does not hold, and watches its parents", async () => {
+  const { list, listed } = tableList({ "": [dir("screenshots")], screenshots: [] });
+  const { listings, watched } = await listCaptureFolders(list);
+  assert.deepEqual(listed, ["", "screenshots"]);
+  assert.deepEqual(watched, ["", "screenshots"]);
+  assert.deepEqual(listings, []);
 });
