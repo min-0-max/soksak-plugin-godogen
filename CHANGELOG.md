@@ -2,6 +2,10 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## Unreleased
+
+- D19: The package.json repository field is https://github.com/min-0-max/soksak-plugin-godogen, the form that the registry requires.
+
 ## 0.0.1
 
 - D11-3: One listing round of the project lists each folder once; the walks of the asset and capture folders share the listing of the root.

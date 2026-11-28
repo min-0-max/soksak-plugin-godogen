@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md)
 
+## Unreleased
+
+- D19: package.json의 repository 필드는 registry가 요구하는 https://github.com/min-0-max/soksak-plugin-godogen 형식이다.
+
 ## 0.0.1
 
 - D11-3: 프로젝트를 나열하는 한 round는 폴더마다 한 번 나열한다. 자원 폴더와 capture 폴더 나열이 root의 나열을 함께 쓴다.

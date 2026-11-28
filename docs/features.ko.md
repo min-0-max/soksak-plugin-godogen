@@ -4,6 +4,7 @@
 
 이 저장소의 checklist다. 상태는 `[ ]` 대기, `[~]` 진행, `[o]` 완료, `[!]` 보류, `[-]` 닫힘이다. 각 항목은 입력, 동작, 기대 결과를 적고, 완료한 항목의 결과는 Red와 Green 증거를 적는다.
 
+- [o] D19 — P1: package.json의 repository 필드는 registry가 요구하는 https 주소 https://github.com/min-0-max/soksak-plugin-godogen로 저장소를 적는다. 입력: 필드가 npm 형식 git+https://github.com/min-0-max/soksak-plugin-godogen.git였다. 동작: 필드는 https://github.com/min-0-max/soksak-plugin-godogen를 담는다. 검증: make check 통과.
 - [o] F1250-6 — P1, core F1250을 따른다: `plugin.json`은 publisher `maker`를 `soksak`으로 선언한다. core plugin reader가 이를 요구한다. Red: 현재 core의 `validateManifest`가 HEAD의 manifest를 `plugin godogen: maker is required`로 거부했다. Green: 변환된 manifest가 `validateManifest`를 통과한다.
 - [o] D1 — P0: 저장소는 manifest, package 선언, Godogen 원천의 pin(2026-11-21의 기본 branch commit에 있는 `htdt/godogen`, codeload release 파일과 sha256), 라이선스, group과 surface의 설계(`docs/group.md`), 원천(`docs/spec/sources.md`), 이 checklist를 담는다. 결과: `make check`가 통과한다.
 - [o] D2 — P0: release build는 pin한 release 파일로 `docs/group.md#maker-folder`의 메이커 폴더를 쓴다. 입력: release 파일, 또는 test의 upstream 구조 fixture release 파일. 기대: sha256이 pin과 다른 release 파일은 무엇을 풀기 전에 거부한다. `engine-guide`와 `asset-gen`은 mode와 함께 바이트 그대로 `.claude/skills/`와 `.agents/skills/`에 복사한다. `LICENSE.md`를 옮긴다. 그 밖의 upstream 파일은 복사하지 않는다. 거부한 build는 파일을 쓰지 않는다. fixture로 Red를 먼저 본다. 결과: `scripts/build-release.mjs`는 처음 쓰기 전에 pin, `LICENSE.md`, 두 skill을 검사하고, release 파일의 세 번째 skill을 거부한다. Red: `test/release-build.test.mjs`가 build의 `Cannot find module`로 실패했다. Green: 그 9개 test가 통과하고, pin한 release 파일의 build는 각 skill의 파일 8개를 두 skill 폴더에 쓴다.
