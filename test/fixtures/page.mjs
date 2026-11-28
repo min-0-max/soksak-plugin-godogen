@@ -1,5 +1,5 @@
 // Opens the godogen surface page in the view test host of the plugin interface. The agents dependency answers agents.session.start
-// with the session s1 and records each start and end. The files sidecar answers each list request from a table of the project folders,
+// with the session s1 and records each start, end and send. The files sidecar answers each list request from a table of the project folders,
 // as literal replies, and each watch request with success; the replies reach the page as the messages of its files session.
 import { readFileSync } from "node:fs";
 import { openView, turn } from "@soksak/plugin-api/testing";
@@ -21,6 +21,7 @@ export async function settle(view) {
 export async function openPage({ answer = () => ({ session: "s1" }), folders = { "": [] }, grantFolders = { "": [] }, settings = { assetFolder: "~/godogen-assets" } } = {}) {
   const starts = [];
   const ends = [];
+  const sends = [];
   const replies = [];
   const requests = [];
   let view = null;
@@ -42,7 +43,7 @@ export async function openPage({ answer = () => ({ session: "s1" }), folders = {
       declarations: manifest.exposes,
       project: { id: "p-1", root: "/work" },
       dependencies: {
-        "@soksak/plugin-agents": { plugin: "agents", commands: [{ name: "agents.session.start" }, { name: "agents.session.end" }], status: [{ name: "agents.session.status" }] },
+        "@soksak/plugin-agents": { plugin: "agents", commands: [{ name: "agents.session.start" }, { name: "agents.session.end" }, { name: "agents.session.send" }], status: [{ name: "agents.session.status" }] },
       },
       statuses: { "agents.session.status": [] },
       settings,
@@ -54,6 +55,7 @@ export async function openPage({ answer = () => ({ session: "s1" }), folders = {
       commands: {
         "agents.session.start": (params) => { starts.push(params); return answer(params); },
         "agents.session.end": (params) => { ends.push(params); return null; },
+        "agents.session.send": (params) => { sends.push(params); return null; },
       },
     },
   });
@@ -70,5 +72,16 @@ export async function openPage({ answer = () => ({ session: "s1" }), folders = {
     if (reply.error !== undefined) throw new Error(`status.get ${name}: ${JSON.stringify(reply.error)}`);
     return reply.result;
   };
-  return { view, starts, ends, status, requests, folders, grantFolders };
+  // The result of a command of the page, run through the exposure request command.run that the host forwards to the page; a refused
+  // command rejects with the text of its error.
+  const command = async (name, params) => {
+    const id = `r${++requestId}`;
+    await view.push("exposure-request", { id, method: "command.run", params: { name, params } });
+    await settle(view);
+    const reply = replies.find((entry) => entry.id === id);
+    if (reply === undefined) throw new Error(`command.run ${name} got no reply`);
+    if (reply.error !== undefined) throw new Error(`command.run ${name}: ${JSON.stringify(reply.error)}`);
+    return reply.result;
+  };
+  return { view, starts, ends, sends, status, command, requests, folders, grantFolders };
 }

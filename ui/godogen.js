@@ -3,6 +3,7 @@
 import { createExpose } from "@soksak/plugin-api";
 import { createViewBridge } from "@soksak/plugin-api/view";
 import { assetRows, galleryRows, listAssetFolders, listFolderTree } from "./assets.js";
+import { SEND, regenerateState, regenerateText } from "./regenerate.js";
 import { END, SESSIONS, START, sessionState, startParams } from "./request.js";
 
 const REQUEST_START = "godogen.request.start";
@@ -18,6 +19,9 @@ const ASSETS_STATUS = "godogen.assets";
 const ASSET_FOLDER = "assetFolder";
 // The text of each asset kind in a row of the gallery, the words of docs/group.ko.md.
 const KIND_TEXT = { image: "그림", audio: "소리", video: "영상", model: "3D" };
+const ASSET_SELECT = "godogen.asset.select";
+const ASSET_REGENERATE = "godogen.asset.regenerate";
+const REGENERATE_STATUS = "godogen.regenerate";
 
 // Errors of this page go through the one display path of the view: the bridge writes each one to the application log.
 const bridge = createViewBridge({
@@ -59,6 +63,36 @@ function showSession() {
   stateLine.textContent = STATE_TEXT[session.state];
   stop.disabled = session.state !== "running";
   for (const watcher of sessionWatchers) watcher(session);
+  showRegenerate();
+}
+
+// The selected asset of the gallery, {source, path} or null, and the value of the status godogen.regenerate.
+let selected = null;
+let regenerate = { selected: null, ready: false, reason: "no soul session runs" };
+const regenerateWatchers = new Set();
+const sameAsset = (a, b) => a !== null && b !== null && a.source === b.source && a.path === b.path;
+function showRegenerate() {
+  regenerate = regenerateState(session, selected);
+  regenerateButton.disabled = !regenerate.ready;
+  for (const row of gallery.children) row.setAttribute("aria-selected", String(sameAsset(selected, { source: row.dataset.source, path: row.dataset.path })));
+  for (const watcher of regenerateWatchers) watcher(regenerate);
+}
+
+// The command godogen.asset.select {source, path}: selects an asset that the gallery lists.
+function selectAsset({ source, path }) {
+  const asset = assets.find((row) => row.source === source && row.path === path);
+  if (asset === undefined) throw new Error(`asset ${source} ${path} is not in the gallery`);
+  selected = { source, path };
+  showRegenerate();
+  return null;
+}
+
+// The command godogen.asset.regenerate {prompt}: sends the selected asset and the prompt to the running session as one message.
+async function regenerateAsset({ prompt }) {
+  if (!regenerate.ready) throw new Error(regenerate.reason);
+  const text = regenerateText(selected, prompt, folderValue);
+  await bridge.calls.request(SEND, { session: session.session, text });
+  return null;
 }
 
 // The command godogen.session.stop: ends the running session that this surface started.
@@ -105,6 +139,9 @@ const assetWatchers = new Set();
 function showAssets() {
   assets = galleryRows(projectAssets, folderAssets);
   gallery.replaceChildren(...assets.map(assetRow));
+  // A selected asset that the listing no longer holds is no longer selected.
+  if (selected !== null && !assets.some((row) => sameAsset(selected, row))) selected = null;
+  showRegenerate();
   for (const watcher of assetWatchers) watcher(assets);
 }
 let listing = null;
@@ -161,6 +198,8 @@ function assetRow(asset) {
   const row = document.createElement("li");
   row.dataset.source = asset.source;
   row.dataset.kind = asset.kind;
+  row.dataset.path = asset.path;
+  exposure.mark(row, ASSET_SELECT, { source: asset.source, path: asset.path }).catch((error) => showError(REGENERATE_STATUS, error));
   const kind = document.createElement("span");
   kind.className = "kind";
   kind.textContent = KIND_TEXT[asset.kind];
@@ -186,7 +225,16 @@ stop.disabled = true;
 const gallery = document.createElement("ul");
 gallery.id = "godogen-assets";
 gallery.setAttribute("aria-label", "자원");
-root.append(field, button, stateLine, stop, gallery);
+const regenerateField = document.createElement("input");
+regenerateField.type = "text";
+regenerateField.id = "godogen-regenerate-text";
+regenerateField.setAttribute("aria-label", "prompt");
+const regenerateButton = document.createElement("button");
+regenerateButton.type = "button";
+regenerateButton.id = "godogen-regenerate";
+regenerateButton.textContent = "다시 생성";
+regenerateButton.disabled = true;
+root.append(field, button, stateLine, stop, gallery, regenerateField, regenerateButton);
 
 // The exposure port of the page: commands are registered through the command layer of the view bridge, so a command registration of the
 // exposure sends nothing; statuses and elements go through bridge.exposure.register.
@@ -213,6 +261,14 @@ await Promise.all([
   exposure.element("godogen.session.stop", stop),
   exposure.bind(stop, SESSION_STOP, {}, { failed: (error) => showError("godogen.session", error) }),
   exposure.element("godogen.assets.list", gallery),
+  exposure.delegate(gallery, { failed: (error) => showError(REGENERATE_STATUS, error) }),
+  exposure.command(ASSET_SELECT, selectAsset), bridge.commands.register(ASSET_SELECT, selectAsset),
+  exposure.command(ASSET_REGENERATE, regenerateAsset), bridge.commands.register(ASSET_REGENERATE, regenerateAsset),
+  exposure.status(REGENERATE_STATUS, () => regenerate, (listener) => { regenerateWatchers.add(listener); return () => { regenerateWatchers.delete(listener); }; }),
+  exposure.element("godogen.regenerate.text", regenerateField),
+  exposure.element("godogen.regenerate.start", regenerateButton),
+  exposure.bind(regenerateField, ASSET_REGENERATE, () => ({ prompt: regenerateField.value }), { event: "keydown", when: (event) => event.key === "Enter", failed: (error) => showError(REGENERATE_STATUS, error) }),
+  exposure.bind(regenerateButton, ASSET_REGENERATE, () => ({ prompt: regenerateField.value }), { failed: (error) => showError(REGENERATE_STATUS, error) }),
 ]).catch(refused);
 bridge.runtime.status.watch(SESSIONS, (value) => { sessions = value; showSession(); });
 await exposure.status(ASSETS_STATUS, () => ({ assets }), (listener) => {

@@ -4,6 +4,7 @@
 
 ## 0.0.1
 
+- D12: 갤러리 행을 클릭하면 그 자원을 고르고, 다시 생성 버튼이 자원과 prompt를 surface가 연 실행 중인 혼 session에 `agents.session.send`로 보낸다. status `godogen.regenerate`가 고른 자원과 버튼이 비활성인 이유를 적는다.
 - D10-4: surface가 갤러리를 element `godogen.assets.list`로 그린다. 자원마다 종류의 낱말과 경로를 가진 행을 최신순으로 그린다.
 - D10-3: global Folder 설정 `assetFolder`(자원 폴더, 기본값 `~/godogen-assets`)와 그 files sidecar folder grant를 선언한다. surface가 시작할 때와 설정이 바뀔 때마다 grant로 그 폴더를 나열하고, 갤러리 행이 원천을 이름 붙인다.
 - D10-2: surface가 files sidecar session으로 프로젝트의 `assets/`와 `src/assets/`를 그 아래 폴더와 함께 나열하고, 나열한 폴더를 모두 watch하며, 변화마다 다시 나열하고, 자원을 status `godogen.assets`로 알린다.

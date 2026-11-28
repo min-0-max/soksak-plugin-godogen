@@ -27,6 +27,11 @@
         "name": "godogen.session",
         "description": "The state of the soul session that the surface started, from agents.session.status: none before a start, running or ended with the session. A session that this surface did not start is not named.",
         "schema": { "type": "object", "properties": { "state": { "type": "string", "enum": ["none", "running", "ended"] }, "session": { "type": "string" } }, "required": ["state"] }
+      },
+      {
+        "name": "godogen.regenerate",
+        "description": "The regeneration control: the selected asset of the gallery or null, and whether a regeneration can be sent, which needs a running soul session that the surface started and a selected asset; otherwise the reason.",
+        "schema": { "type": "object", "properties": { "selected": { "type": ["object", "null"], "properties": { "source": { "type": "string", "enum": ["project", "folder"] }, "path": { "type": "string" } }, "required": ["source", "path"] }, "ready": { "type": "boolean" }, "reason": { "type": "string", "enum": ["no soul session runs", "no asset is selected"] } }, "required": ["selected", "ready"] }
       }
     ],
     "commands": [
@@ -41,6 +46,18 @@
         "description": "Ends the running soul session that the surface started, through agents.session.end. Refused while no started session runs.",
         "params": { "type": "object", "properties": {} },
         "result": { "type": "null" }
+      },
+      {
+        "name": "godogen.asset.select",
+        "description": "Selects an asset of the gallery by its source and its path. An asset that the gallery does not list is refused.",
+        "params": { "type": "object", "properties": { "source": { "type": "string", "enum": ["project", "folder"] }, "path": { "type": "string" } }, "required": ["source", "path"] },
+        "result": { "type": "null" }
+      },
+      {
+        "name": "godogen.asset.regenerate",
+        "description": "Sends the selected asset and the prompt to the running soul session that the surface started as one message, through agents.session.send. Refused without a running session, without a selected asset, and for an empty prompt or a prompt with CR or LF.",
+        "params": { "type": "object", "properties": { "prompt": { "type": "string" } }, "required": ["prompt"] },
+        "result": { "type": "null" }
       }
     ],
     "element": [
@@ -48,7 +65,9 @@
       { "name": "godogen.request.start", "description": "The start button: runs godogen.request.start with the text of the request field." },
       { "name": "godogen.session.state", "description": "The state line of the started soul session." },
       { "name": "godogen.session.stop", "description": "The stop button: runs godogen.session.stop. Disabled while no started session runs." },
-      { "name": "godogen.assets.list", "description": "The list of the gallery: one row per asset of the status godogen.assets, with its kind and its path." }
+      { "name": "godogen.assets.list", "description": "The list of the gallery: one row per asset of the status godogen.assets, with its kind and its path. A click on a row runs godogen.asset.select for its asset." },
+      { "name": "godogen.regenerate.text", "description": "The prompt field of the regeneration: Enter runs godogen.asset.regenerate with its text." },
+      { "name": "godogen.regenerate.start", "description": "The regenerate button: runs godogen.asset.regenerate with the text of the prompt field. Disabled while the status godogen.regenerate is not ready." }
     ]
   },
   "settings": [

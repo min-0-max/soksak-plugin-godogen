@@ -4,6 +4,7 @@
 
 ## 0.0.1
 
+- D12: A click on a gallery row selects its asset, and the regenerate button sends the asset and the prompt to the running soul session that the surface started through `agents.session.send`; the status `godogen.regenerate` names the selection and why the button is disabled.
 - D10-4: The surface draws the gallery as the element `godogen.assets.list`, one row per asset with the word of its kind and its path, newest first.
 - D10-3: The global Folder setting `assetFolder` (자원 폴더, `~/godogen-assets` by default) and its folder grant of the files sidecar are declared; the surface lists that folder through the grant at its start and at each change of the settings, and the gallery rows name their source.
 - D10-2: The surface lists `assets/` and `src/assets/` of the project with the folders below them through its files sidecar session, watches every listed folder, lists again on each change, and reports the assets in the status `godogen.assets`.
