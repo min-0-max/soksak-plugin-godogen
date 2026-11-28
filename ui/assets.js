@@ -37,3 +37,33 @@ export function listedRows(listings, kindOf) {
 
 // The assets of the listed folders, newest first (listedRows).
 export const assetRows = (listings) => listedRows(listings, assetKind);
+
+// The asset folders of a project: the engines load the assets of a game from assets/ or src/assets/ (docs/group.md#group-object).
+export const PROJECT_ASSET_FOLDERS = ["assets", "src/assets"];
+
+// Lists the asset folders of the project with every folder below them, through list(path), which answers the reply of the files sidecar
+// list for a path relative to the project. A folder that the project does not hold is not listed: the walk lists the root and src, and
+// descends only into a folder that their entries name. Returns {listings, watched}: the listings of the asset folders in the form of
+// assetRows, and the folders to watch, which include the root and src, so an asset folder that is created later shows at the next change.
+// A refused listing fails the walk with its error and the folder.
+export async function listAssetFolders(list) {
+  const listings = [];
+  const watched = [];
+  const read = async (path) => {
+    const reply = await list(path);
+    if (typeof reply?.error === "string") throw new Error(`${path === "" ? "the project" : path}: ${reply.error}`);
+    if (!Array.isArray(reply?.entries)) throw new Error(`files sidecar list reply of ${path === "" ? "the project" : path} has no entries`);
+    watched.push(path);
+    return reply;
+  };
+  const folders = (reply) => new Set(reply.entries.filter((entry) => entry.directory === true).map((entry) => entry.name));
+  const walk = async (path) => {
+    const reply = await read(path);
+    listings.push({ folder: path, reply });
+    for (const name of folders(reply)) await walk(`${path}/${name}`);
+  };
+  const root = folders(await read(""));
+  if (root.has("assets")) await walk("assets");
+  if (root.has("src") && folders(await read("src")).has("assets")) await walk("src/assets");
+  return { listings, watched };
+}

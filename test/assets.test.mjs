@@ -2,7 +2,7 @@
 // order newest first of the files that the files sidecar lists in the asset folders.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ASSET_KINDS, assetRows } from "../ui/assets.js";
+import { ASSET_KINDS, assetRows, listAssetFolders } from "../ui/assets.js";
 
 const listing = (entries) => ({ id: "1", entries });
 const file = (name, modified) => ({ name, directory: false, modified });
@@ -46,4 +46,45 @@ test("assetRows refuses a reply with an error, without entries, or with an entry
   assert.throws(() => assetRows([{ folder: "assets", reply: { id: "1", error: "permission denied" } }]), /assets: permission denied/);
   assert.throws(() => assetRows([{ folder: "assets", reply: { id: "1" } }]), /files sidecar list reply of assets has no entries/);
   assert.throws(() => assetRows([{ folder: "assets", reply: listing([{ name: "a.png", directory: false }]) }]), /entry assets\/a\.png has no integer modified time/);
+});
+
+// The replies of the files sidecar list for each path of a project, as literal values: a path that the table does not hold is not
+// requested by the walk, so a request of such a path fails the test.
+const projectList = (table) => {
+  const listed = [];
+  const list = async (path) => {
+    listed.push(path);
+    if (!Object.hasOwn(table, path)) throw new Error(`the walk listed ${JSON.stringify(path)}, which the project does not hold`);
+    return listing(table[path]);
+  };
+  return { list, listed };
+};
+const folder = (name) => ({ name, directory: true, modified: 1 });
+
+test("listAssetFolders lists assets/ and src/assets/ with every folder below them, and names the folders to watch", async () => {
+  const { list, listed } = projectList({
+    "": [folder("assets"), folder("src"), file("project.godot", 1)],
+    assets: [folder("sprites"), file("hero.png", 4)],
+    "assets/sprites": [file("tile.png", 2)],
+    src: [folder("assets"), file("main.gd", 1)],
+    "src/assets": [file("jump.ogg", 3)],
+  });
+  const { listings, watched } = await listAssetFolders(list);
+  assert.deepEqual(listed, ["", "assets", "assets/sprites", "src", "src/assets"]);
+  assert.deepEqual(assetRows(listings).map((row) => row.path), ["assets/hero.png", "src/assets/jump.ogg", "assets/sprites/tile.png"]);
+  // The root and src are watched too, so an asset folder that is created later is listed at the next change.
+  assert.deepEqual(watched, ["", "assets", "assets/sprites", "src", "src/assets"]);
+});
+
+test("listAssetFolders lists no folder that the project does not hold, and watches the root and src to see one created", async () => {
+  const { list, listed } = projectList({ "": [folder("src"), file("index.html", 1)], src: [file("main.js", 1)] });
+  const { listings, watched } = await listAssetFolders(list);
+  assert.deepEqual(listed, ["", "src"]);
+  assert.deepEqual(assetRows(listings), []);
+  assert.deepEqual(watched, ["", "src"]);
+});
+
+test("listAssetFolders fails with the error of a refused listing, naming the folder", async () => {
+  const list = async (path) => (path === "" ? listing([folder("assets")]) : { id: "1", error: "permission denied" });
+  await assert.rejects(listAssetFolders(list), /assets: permission denied/);
 });

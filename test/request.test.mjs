@@ -4,7 +4,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { openView, turn } from "@soksak/plugin-api/testing";
+import { turn } from "@soksak/plugin-api/testing";
+import { openPage } from "./fixtures/page.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const manifest = JSON.parse(read("plugin.json"));
@@ -16,49 +17,6 @@ test("plugin.json declares the start command, the request status and the two req
   for (const name of ["godogen.request.text", "godogen.request.start"]) assert.ok(names("element").includes(name), name);
 });
 
-// Opens the page with an agents dependency whose agents.session.start answers the session s1, and records each start.
-async function openPage(answer = () => ({ session: "s1" })) {
-  const starts = [];
-  const ends = [];
-  const replies = [];
-  const view = await openView("godogen", {
-    start: { surface: "tab-1", params: null, project: { id: "p-1", root: "/work" } },
-    declarations: manifest.exposes,
-    html: read("ui/godogen.html"),
-    page: "ui/godogen.html",
-    host: {
-      surface: "tab-1",
-      declarations: manifest.exposes,
-      project: { id: "p-1", root: "/work" },
-      dependencies: {
-        "@soksak/plugin-agents": { plugin: "agents", commands: [{ name: "agents.session.start" }, { name: "agents.session.end" }], status: [{ name: "agents.session.status" }] },
-      },
-      statuses: { "agents.session.status": [] },
-      // The page answers each exposure request of the host through exposureReply; registered and changed have no answer of their own.
-      native: { exposureReply: (payload) => { replies.push(payload); return null; }, registered: () => null, changed: () => null },
-      commands: {
-        "agents.session.start": (params) => { starts.push(params); return answer(params); },
-        "agents.session.end": (params) => { ends.push(params); return null; },
-      },
-    },
-  });
-  await view.load(new URL("../ui/godogen.js", import.meta.url));
-  for (let step = 0; step < 10; step += 1) await turn();
-  await view.settled();
-  // The value of the exposed status name, read through the exposure request status.get that the host forwards to the page.
-  let requestId = 0;
-  const status = async (name) => {
-    const id = `r${++requestId}`;
-    await view.push("exposure-request", { id, method: "status.get", params: { name } });
-    for (let step = 0; step < 10; step += 1) await turn();
-    await view.settled();
-    const reply = replies.find((entry) => entry.id === id);
-    if (reply === undefined) throw new Error(`status.get ${name} got no reply`);
-    if (reply.error !== undefined) throw new Error(`status.get ${name}: ${JSON.stringify(reply.error)}`);
-    return reply.result;
-  };
-  return { view, starts, ends, status };
-}
 
 test("the start button sends the request as the first message of the leader soul session of godogen in the project of the window", async () => {
   const { view, starts, status } = await openPage();
@@ -89,7 +47,7 @@ test("an empty request is refused through the error display and starts no sessio
 });
 
 test("a refused start reports its text through the error display and the status", async () => {
-  const { view, status } = await openPage(() => { throw new Error("group godogen has no leader"); });
+  const { view, status } = await openPage({ answer: () => { throw new Error("group godogen has no leader"); } });
   view.window.document.querySelector("input").value = "a game";
   view.window.document.querySelector("button").click();
   for (let step = 0; step < 10; step += 1) await turn();

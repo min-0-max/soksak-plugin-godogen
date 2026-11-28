@@ -2,6 +2,7 @@
 // module holds the view bridge, the one error display path of the page and the request of D8.
 import { createExpose } from "@soksak/plugin-api";
 import { createViewBridge } from "@soksak/plugin-api/view";
+import { listAssetFolders, assetRows } from "./assets.js";
 import { END, SESSIONS, START, sessionState, startParams } from "./request.js";
 
 const REQUEST_START = "godogen.request.start";
@@ -11,6 +12,8 @@ const SESSION_STOP = "godogen.session.stop";
 const SESSION_STATUS = "godogen.session";
 // The text of each state of the session line.
 const STATE_TEXT = { none: "", running: "실행 중", ended: "끝남" };
+const FILES = "@soksak/sidecar-files";
+const ASSETS_STATUS = "godogen.assets";
 
 // Errors of this page go through the one display path of the view: the bridge writes each one to the application log.
 const bridge = createViewBridge({
@@ -77,6 +80,54 @@ async function startRequest({ text }) {
   }
 }
 
+// The requests of this page to the files sidecar, by request id. The session of the page is its surface, whose root is the project.
+const files = bridge.runtime.sidecar(FILES);
+const waiting = new Map();
+let nextRequest = 0;
+function filesRequest(operation, params) {
+  const id = `godogen-${++nextRequest}`;
+  const reply = new Promise((resolve) => waiting.set(id, resolve));
+  return files.send(start.surface, { operation, id, ...params }, []).then(() => reply, (error) => { waiting.delete(id); throw error; });
+}
+
+// The assets of the gallery, which the status godogen.assets reports to each watcher, and the listing that keeps them current: a change
+// message of a watched folder lists again, and a change during a listing lists once more after it, so no change is lost.
+let assets = [];
+const assetWatchers = new Set();
+let listing = null;
+let listAgain = false;
+async function listProjectAssets() {
+  const { listings, watched } = await listAssetFolders((path) => filesRequest("list", { path }));
+  const reply = await filesRequest("watch", { paths: watched });
+  if (typeof reply?.error === "string") throw new Error(`watch: ${reply.error}`);
+  assets = assetRows(listings);
+  for (const watcher of assetWatchers) watcher(assets);
+}
+function refreshAssets() {
+  if (listing !== null) {
+    listAgain = true;
+    return;
+  }
+  listing = listProjectAssets().catch((error) => showError(ASSETS_STATUS, error)).finally(() => {
+    listing = null;
+    if (listAgain) {
+      listAgain = false;
+      refreshAssets();
+    }
+  });
+}
+
+// A message of the files sidecar is the reply of a request, a change of a watched folder, or the failure of the watch.
+function onFilesMessage(body) {
+  if (body === null || typeof body !== "object") return showError(ASSETS_STATUS, "files sidecar message must be an object");
+  if (Object.hasOwn(body, "changed")) return refreshAssets();
+  if (!Object.hasOwn(body, "id")) return showError(ASSETS_STATUS, `files sidecar watch failed: ${body.error ?? "a message without id"}`);
+  const resolve = waiting.get(body.id);
+  if (resolve === undefined) return showError(ASSETS_STATUS, `files sidecar replied to unknown request ${body.id}`);
+  waiting.delete(body.id);
+  resolve(body);
+}
+
 const root = document.getElementById("godogen");
 const field = document.createElement("input");
 field.type = "text";
@@ -117,3 +168,14 @@ await Promise.all([
   exposure.bind(stop, SESSION_STOP, {}, { failed: (error) => showError("godogen.session", error) }),
 ]).catch(refused);
 bridge.runtime.status.watch(SESSIONS, (value) => { sessions = value; showSession(); });
+await exposure.status(ASSETS_STATUS, () => ({ assets }), (listener) => {
+  const watcher = () => listener({ assets });
+  assetWatchers.add(watcher);
+  return () => { assetWatchers.delete(watcher); };
+}).catch(refused);
+// Without a project the page has no files session, so it lists no project asset.
+if (start.project?.root) {
+  await files.on(start.surface, onFilesMessage);
+  await files.onFailure(start.surface, (reason) => showError(ASSETS_STATUS, `files sidecar failed: ${reason}`));
+  refreshAssets();
+}

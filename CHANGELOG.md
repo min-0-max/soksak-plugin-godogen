@@ -4,6 +4,7 @@
 
 ## 0.0.1
 
+- D10-2: The surface lists `assets/` and `src/assets/` of the project with the folders below them through its files sidecar session, watches every listed folder, lists again on each change, and reports the assets in the status `godogen.assets`.
 - D10-1: The asset model `ui/assets.js` lists the image, audio, video and 3D files of the files sidecar listings by their kind, newest first, and the capture model uses the same listing.
 - D9: The surface shows the state of the soul session that it started, from `agents.session.status`, as the status `godogen.session`, and its stop button ends that session through `agents.session.end`.
 - D8: The surface draws a request field and a start button bound to `godogen.request.start`, which starts the leader soul session of `godogen` through `agents.session.start` with the request as its first message; the status `godogen.request` reports the state, and an empty request is refused through the error display.
