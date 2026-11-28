@@ -2,7 +2,7 @@
 // order newest first of the files that the files sidecar lists in the asset folders.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ASSET_KINDS, assetRows, listAssetFolders } from "../ui/assets.js";
+import { ASSET_KINDS, assetRows, galleryRows, listAssetFolders, listFolderTree } from "../ui/assets.js";
 
 const listing = (entries) => ({ id: "1", entries });
 const file = (name, modified) => ({ name, directory: false, modified });
@@ -87,4 +87,22 @@ test("listAssetFolders lists no folder that the project does not hold, and watch
 test("listAssetFolders fails with the error of a refused listing, naming the folder", async () => {
   const list = async (path) => (path === "" ? listing([folder("assets")]) : { id: "1", error: "permission denied" });
   await assert.rejects(listAssetFolders(list), /assets: permission denied/);
+});
+
+test("listFolderTree lists a folder with every folder below it and names each listed folder", async () => {
+  const { list, listed } = projectList({ "": [folder("pack"), file("a.png", 3)], pack: [file("b.ogg", 5)] });
+  const { listings, watched } = await listFolderTree(list);
+  assert.deepEqual(listed, ["", "pack"]);
+  assert.deepEqual(watched, ["", "pack"]);
+  assert.deepEqual(assetRows(listings).map((row) => row.path), ["pack/b.ogg", "a.png"]);
+});
+
+test("galleryRows merges the assets of the project and of the asset folder newest first, each with its source", () => {
+  const project = [{ path: "assets/hero.png", kind: "image", modified: 4 }];
+  const folder = [{ path: "pack/b.ogg", kind: "audio", modified: 5 }, { path: "a.png", kind: "image", modified: 3 }];
+  assert.deepEqual(galleryRows(project, folder), [
+    { source: "folder", path: "pack/b.ogg", kind: "audio", modified: 5 },
+    { source: "project", path: "assets/hero.png", kind: "image", modified: 4 },
+    { source: "folder", path: "a.png", kind: "image", modified: 3 },
+  ]);
 });

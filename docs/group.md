@@ -57,3 +57,5 @@ The free local generators of [godogen_assets](https://github.com/htdt/godogen_as
 
 The asset folder of the settings is read in place and never copied into the project as a whole. Only a file that the soul chooses for the game is copied, one file at a time, into the asset path of the project, and the copy carries the license file of the folder that it came from, when that folder holds one. The surface page sends no write request to the files sidecar. Reason: an asset folder of a person holds packs whose licenses forbid redistribution, and a project is published with its game.
 
+The asset folder is the global Folder setting `assetFolder`, `~/godogen-assets` by default, and `plugin.json` grants the files sidecar that folder (core `docs/spec/sidecars.md#folder-grant`). A grant request holds no watch, so the page lists the folder at its start and at each change of the settings, and a file that is added to the folder shows at the next listing. The asset folders of the project are watched, and the page lists them again at each change message.
+

@@ -27,7 +27,7 @@ export function listedRows(listings, kindOf) {
       if (entry.directory === true) continue;
       const kind = kindOf(entry.name);
       if (kind === undefined) continue;
-      const path = `${folder}/${entry.name}`;
+      const path = folder === "" ? entry.name : `${folder}/${entry.name}`;
       if (!Number.isInteger(entry.modified)) throw new Error(`entry ${path} has no integer modified time`);
       rows.push({ path, kind, modified: entry.modified });
     }
@@ -41,29 +41,53 @@ export const assetRows = (listings) => listedRows(listings, assetKind);
 // The asset folders of a project: the engines load the assets of a game from assets/ or src/assets/ (docs/group.md#group-object).
 export const PROJECT_ASSET_FOLDERS = ["assets", "src/assets"];
 
-// Lists the asset folders of the project with every folder below them, through list(path), which answers the reply of the files sidecar
-// list for a path relative to the project. A folder that the project does not hold is not listed: the walk lists the root and src, and
-// descends only into a folder that their entries name. Returns {listings, watched}: the listings of the asset folders in the form of
-// assetRows, and the folders to watch, which include the root and src, so an asset folder that is created later shows at the next change.
-// A refused listing fails the walk with its error and the folder.
-export async function listAssetFolders(list) {
+// A listing walk through list(path), which answers the reply of the files sidecar list for a path relative to the root of the walk.
+// read lists one folder and names it as watched; tree lists a folder and every folder below it. A refused listing fails the walk with
+// its error and the folder.
+function walker(list) {
   const listings = [];
   const watched = [];
+  const name = (path) => (path === "" ? "the root" : path);
   const read = async (path) => {
     const reply = await list(path);
-    if (typeof reply?.error === "string") throw new Error(`${path === "" ? "the project" : path}: ${reply.error}`);
-    if (!Array.isArray(reply?.entries)) throw new Error(`files sidecar list reply of ${path === "" ? "the project" : path} has no entries`);
+    if (typeof reply?.error === "string") throw new Error(`${name(path)}: ${reply.error}`);
+    if (!Array.isArray(reply?.entries)) throw new Error(`files sidecar list reply of ${name(path)} has no entries`);
     watched.push(path);
     return reply;
   };
   const folders = (reply) => new Set(reply.entries.filter((entry) => entry.directory === true).map((entry) => entry.name));
-  const walk = async (path) => {
+  const tree = async (path) => {
     const reply = await read(path);
     listings.push({ folder: path, reply });
-    for (const name of folders(reply)) await walk(`${path}/${name}`);
+    for (const child of folders(reply)) await tree(path === "" ? child : `${path}/${child}`);
   };
-  const root = folders(await read(""));
-  if (root.has("assets")) await walk("assets");
-  if (root.has("src") && folders(await read("src")).has("assets")) await walk("src/assets");
-  return { listings, watched };
+  return { listings, watched, read, folders, tree };
+}
+
+// Lists the asset folders of the project with every folder below them. A folder that the project does not hold is not listed: the walk
+// lists the root and src, and descends only into a folder that their entries name. Returns {listings, watched}: the listings of the
+// asset folders in the form of assetRows, and the folders to watch, which include the root and src, so an asset folder that is created
+// later shows at the next change.
+export async function listAssetFolders(list) {
+  const walk = walker(list);
+  const root = walk.folders(await walk.read(""));
+  if (root.has("assets")) await walk.tree("assets");
+  if (root.has("src") && walk.folders(await walk.read("src")).has("assets")) await walk.tree("src/assets");
+  return { listings: walk.listings, watched: walk.watched };
+}
+
+// Lists a whole folder with every folder below it, such as the asset folder of the settings through its grant. Returns {listings,
+// watched} as listAssetFolders does.
+export async function listFolderTree(list) {
+  const walk = walker(list);
+  await walk.tree("");
+  return { listings: walk.listings, watched: walk.watched };
+}
+
+// The rows of the gallery: the assets of the project and of the asset folder, each with its source, newest first and by source and
+// path for the same time.
+export function galleryRows(project, folder) {
+  const rows = [...project.map((row) => ({ source: "project", ...row })), ...folder.map((row) => ({ source: "folder", ...row }))];
+  const key = (row) => `${row.source}\n${row.path}`;
+  return rows.sort((a, b) => b.modified - a.modified || (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));
 }

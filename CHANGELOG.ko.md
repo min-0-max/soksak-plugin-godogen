@@ -4,6 +4,7 @@
 
 ## 0.0.1
 
+- D10-3: global Folder 설정 `assetFolder`(자원 폴더, 기본값 `~/godogen-assets`)와 그 files sidecar folder grant를 선언한다. surface가 시작할 때와 설정이 바뀔 때마다 grant로 그 폴더를 나열하고, 갤러리 행이 원천을 이름 붙인다.
 - D10-2: surface가 files sidecar session으로 프로젝트의 `assets/`와 `src/assets/`를 그 아래 폴더와 함께 나열하고, 나열한 폴더를 모두 watch하며, 변화마다 다시 나열하고, 자원을 status `godogen.assets`로 알린다.
 - D10-1: 자원 model `ui/assets.js`가 files sidecar 나열의 그림, 소리, 영상, 3D 파일을 종류별로 최신순으로 나열하고, capture model도 같은 나열을 쓴다.
 - D9: surface가 자기가 시작한 혼 세션의 상태를 `agents.session.status`에서 읽어 status `godogen.session`으로 보이고, stop 버튼이 `agents.session.end`로 그 세션을 끝낸다.

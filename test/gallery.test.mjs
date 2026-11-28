@@ -21,11 +21,11 @@ test("plugin.json declares the status godogen.assets", async () => {
 
 test("the page lists the asset folders of the project, watches them and reports the assets newest first", async () => {
   const { view, status, requests } = await openPage({ folders: { ...PROJECT } });
-  assert.deepEqual(requests.filter((body) => body.operation === "list").map((body) => body.path), ["", "assets", "assets/sprites", "src"]);
+  assert.deepEqual(requests.filter((body) => body.operation === "list" && !body.id.startsWith("godogen-grant-")).map((body) => body.path), ["", "assets", "assets/sprites", "src"]);
   assert.deepEqual(requests.filter((body) => body.operation === "watch").map((body) => body.paths), [["", "assets", "assets/sprites", "src"]]);
   assert.deepEqual(await status("godogen.assets"), { assets: [
-    { path: "assets/hero.png", kind: "image", modified: 4 },
-    { path: "assets/sprites/tile.png", kind: "image", modified: 2 },
+    { source: "project", path: "assets/hero.png", kind: "image", modified: 4 },
+    { source: "project", path: "assets/sprites/tile.png", kind: "image", modified: 2 },
   ] });
   assert.deepEqual(view.observed.errors, []);
   assert.deepEqual(view.observed.timers, []);
@@ -47,5 +47,26 @@ test("a refused listing goes through the error display with the folder and its e
   const { view } = await openPage({ folders: { "": [folder("assets")] } });
   assert.equal(view.observed.errors.length, 1);
   assert.match(JSON.stringify(view.observed.errors[0]), /godogen\.assets.*assets: lstat assets: no such file or directory/);
+  await view.close();
+});
+
+test("the page lists the asset folder of the settings at its start and at each change of the setting, and reports its assets", async () => {
+  const { view, status, requests, grantFolders } = await openPage({
+    folders: { ...PROJECT },
+    grantFolders: { "": [folder("pack"), file("coin.wav", 6)], pack: [file("tree.glb", 3)] },
+  });
+  const grantLists = () => requests.filter((body) => body.operation === "list" && body.id.startsWith("godogen-grant-")).map((body) => body.path);
+  assert.deepEqual(grantLists(), ["", "pack"]);
+  assert.deepEqual((await status("godogen.assets")).assets.map(({ source, path }) => `${source} ${path}`),
+    ["folder coin.wav", "project assets/hero.png", "folder pack/tree.glb", "project assets/sprites/tile.png"]);
+  // A grant request holds no watch, so the page sends none for the asset folder.
+  assert.ok(requests.filter((body) => body.operation === "watch").every((body) => body.id.startsWith("godogen-") && !body.id.startsWith("godogen-grant-")));
+  grantFolders[""] = [file("coin.wav", 6), file("gem.png", 8)];
+  await view.change.settings({ assetFolder: "~/other-assets" });
+  await settle(view);
+  assert.deepEqual(grantLists(), ["", "pack", ""]);
+  assert.deepEqual((await status("godogen.assets")).assets.map(({ source, path }) => `${source} ${path}`),
+    ["folder gem.png", "folder coin.wav", "project assets/hero.png", "project assets/sprites/tile.png"]);
+  assert.deepEqual(view.observed.errors, []);
   await view.close();
 });

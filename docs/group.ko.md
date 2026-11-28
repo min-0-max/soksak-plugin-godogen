@@ -57,3 +57,5 @@ release build `scripts/build-release.mjs`(`make build`)는 `release/upstream.jso
 
 설정의 자원 폴더는 제자리에서 읽고, 통째로 프로젝트에 복사하지 않는다. 혼이 게임에 쓰려고 고른 파일만 한 번에 하나씩 프로젝트의 자원 경로로 복사하며, 그 파일이 온 폴더에 라이선스 파일이 있으면 그 복사본에 라이선스 파일을 함께 둔다. surface 페이지는 files sidecar에 쓰기 요청을 보내지 않는다. 이유: 사람의 자원 폴더에는 재배포를 금지하는 라이선스의 pack이 있고, 프로젝트는 게임과 함께 공개된다.
 
+자원 폴더는 global Folder 설정 `assetFolder`이며 기본값은 `~/godogen-assets`이고, `plugin.json`이 files sidecar에 그 폴더의 grant를 준다(core `docs/spec/sidecars.md#folder-grant`). grant 요청은 watch를 두지 않으므로, 페이지는 시작할 때와 설정이 바뀔 때마다 그 폴더를 나열하고, 폴더에 더한 파일은 다음 나열에 보인다. 프로젝트의 자원 폴더는 watch하며, 페이지는 변화 메시지마다 다시 나열한다.
+

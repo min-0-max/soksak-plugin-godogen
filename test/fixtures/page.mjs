@@ -15,9 +15,10 @@ export async function settle(view) {
   await view.settled();
 }
 
-// folders maps a path of the project to its entries {name, directory, modified}; a path that the table does not hold answers the error
-// of the files sidecar for a missing entry.
-export async function openPage({ answer = () => ({ session: "s1" }), folders = { "": [] } } = {}) {
+// folders maps a path of the project to its entries {name, directory, modified}, and grantFolders a path of the asset folder of the
+// settings; a path that a table does not hold answers the error of the files sidecar for a missing entry. The view test host does not
+// pass the grant of a send to the sidecar, so a request of the asset folder is told by its id, which names the grant.
+export async function openPage({ answer = () => ({ session: "s1" }), folders = { "": [] }, grantFolders = { "": [] }, settings = { assetFolder: "~/godogen-assets" } } = {}) {
   const starts = [];
   const ends = [];
   const replies = [];
@@ -27,8 +28,9 @@ export async function openPage({ answer = () => ({ session: "s1" }), folders = {
     requests.push(body);
     if (body.operation === "watch") return { id: body.id };
     if (body.operation !== "list") return { id: body.id, error: `the test sidecar does not serve ${body.operation}` };
-    if (!Object.hasOwn(folders, body.path)) return { id: body.id, error: `lstat ${body.path}: no such file or directory` };
-    return { id: body.id, entries: folders[body.path] };
+    const table = body.id.startsWith("godogen-grant-") ? grantFolders : folders;
+    if (!Object.hasOwn(table, body.path)) return { id: body.id, error: `lstat ${body.path}: no such file or directory` };
+    return { id: body.id, entries: table[body.path] };
   };
   view = await openView("godogen", {
     start: { surface: SURFACE, params: null, project: { id: "p-1", root: "/work" } },
@@ -43,6 +45,7 @@ export async function openPage({ answer = () => ({ session: "s1" }), folders = {
         "@soksak/plugin-agents": { plugin: "agents", commands: [{ name: "agents.session.start" }, { name: "agents.session.end" }], status: [{ name: "agents.session.status" }] },
       },
       statuses: { "agents.session.status": [] },
+      settings,
       sidecars: [FILES],
       // The reply of a request is a message of the session, which the sidecar sends after it accepted the request.
       sidecar: { [FILES]: (body) => { queueMicrotask(() => view.sidecarMessage(FILES, SURFACE, { body: filesReply(body) })); return null; } },
@@ -67,5 +70,5 @@ export async function openPage({ answer = () => ({ session: "s1" }), folders = {
     if (reply.error !== undefined) throw new Error(`status.get ${name}: ${JSON.stringify(reply.error)}`);
     return reply.result;
   };
-  return { view, starts, ends, status, requests, folders };
+  return { view, starts, ends, status, requests, folders, grantFolders };
 }

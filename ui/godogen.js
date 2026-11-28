@@ -2,7 +2,7 @@
 // module holds the view bridge, the one error display path of the page and the request of D8.
 import { createExpose } from "@soksak/plugin-api";
 import { createViewBridge } from "@soksak/plugin-api/view";
-import { listAssetFolders, assetRows } from "./assets.js";
+import { assetRows, galleryRows, listAssetFolders, listFolderTree } from "./assets.js";
 import { END, SESSIONS, START, sessionState, startParams } from "./request.js";
 
 const REQUEST_START = "godogen.request.start";
@@ -14,6 +14,8 @@ const SESSION_STATUS = "godogen.session";
 const STATE_TEXT = { none: "", running: "실행 중", ended: "끝남" };
 const FILES = "@soksak/sidecar-files";
 const ASSETS_STATUS = "godogen.assets";
+// The global folder setting of the gallery, which the files sidecar reads through the folder grant of plugin.json.
+const ASSET_FOLDER = "assetFolder";
 
 // Errors of this page go through the one display path of the view: the bridge writes each one to the application log.
 const bridge = createViewBridge({
@@ -84,24 +86,47 @@ async function startRequest({ text }) {
 const files = bridge.runtime.sidecar(FILES);
 const waiting = new Map();
 let nextRequest = 0;
-function filesRequest(operation, params) {
-  const id = `godogen-${++nextRequest}`;
+// A request with a grant reads the asset folder instead of the project (core docs/spec/sidecars.md#requests); its id names the grant.
+function filesRequest(operation, params, grant) {
+  const id = grant === undefined ? `godogen-${++nextRequest}` : `godogen-grant-${++nextRequest}`;
   const reply = new Promise((resolve) => waiting.set(id, resolve));
-  return files.send(start.surface, { operation, id, ...params }, []).then(() => reply, (error) => { waiting.delete(id); throw error; });
+  const sent = grant === undefined ? files.send(start.surface, { operation, id, ...params }, []) : files.send(start.surface, { operation, id, ...params }, [], { grant });
+  return sent.then(() => reply, (error) => { waiting.delete(id); throw error; });
 }
 
 // The assets of the gallery, which the status godogen.assets reports to each watcher, and the listing that keeps them current: a change
 // message of a watched folder lists again, and a change during a listing lists once more after it, so no change is lost.
+let projectAssets = [];
+let folderAssets = [];
 let assets = [];
 const assetWatchers = new Set();
+function showAssets() {
+  assets = galleryRows(projectAssets, folderAssets);
+  for (const watcher of assetWatchers) watcher(assets);
+}
 let listing = null;
 let listAgain = false;
 async function listProjectAssets() {
   const { listings, watched } = await listAssetFolders((path) => filesRequest("list", { path }));
   const reply = await filesRequest("watch", { paths: watched });
   if (typeof reply?.error === "string") throw new Error(`watch: ${reply.error}`);
-  assets = assetRows(listings);
-  for (const watcher of assetWatchers) watcher(assets);
+  projectAssets = assetRows(listings);
+  showAssets();
+}
+
+// The asset folder is listed at the start of the page and at each change of its setting: a grant request holds no watch, so a change
+// inside the folder shows at the next listing (core docs/spec/sidecars.md#folder-grant).
+let folderValue;
+async function listFolderAssets() {
+  const { listings } = await listFolderTree((path) => filesRequest("list", { path }, ASSET_FOLDER));
+  folderAssets = assetRows(listings);
+  showAssets();
+}
+function onSettings(settings) {
+  const value = settings?.[ASSET_FOLDER];
+  if (value === folderValue) return;
+  folderValue = value;
+  listFolderAssets().catch((error) => showError(ASSETS_STATUS, error));
 }
 function refreshAssets() {
   if (listing !== null) {
@@ -178,4 +203,6 @@ if (start.project?.root) {
   await files.on(start.surface, onFilesMessage);
   await files.onFailure(start.surface, (reason) => showError(ASSETS_STATUS, `files sidecar failed: ${reason}`));
   refreshAssets();
+  await bridge.runtime.settings.on(onSettings);
+  onSettings(await bridge.runtime.settings.read());
 }

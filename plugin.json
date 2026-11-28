@@ -20,8 +20,8 @@
       },
       {
         "name": "godogen.assets",
-        "description": "The assets of the gallery, newest first: the image, audio, video and 3D files of assets/ and src/assets/ of the project and of the folders below them, with the path, the kind and the modification time of each.",
-        "schema": { "type": "object", "properties": { "assets": { "type": "array", "items": { "type": "object", "properties": { "path": { "type": "string" }, "kind": { "type": "string", "enum": ["image", "audio", "video", "model"] }, "modified": { "type": "integer" } }, "required": ["path", "kind", "modified"] } } }, "required": ["assets"] }
+        "description": "The assets of the gallery, newest first: the image, audio, video and 3D files of assets/ and src/assets/ of the project and of the asset folder of the settings, with the folders below them, and the source, the path, the kind and the modification time of each. A path is relative to its source.",
+        "schema": { "type": "object", "properties": { "assets": { "type": "array", "items": { "type": "object", "properties": { "path": { "type": "string" }, "kind": { "type": "string", "enum": ["image", "audio", "video", "model"] }, "modified": { "type": "integer" }, "source": { "type": "string", "enum": ["project", "folder"] } }, "required": ["source", "path", "kind", "modified"] } } }, "required": ["assets"] }
       },
       {
         "name": "godogen.session",
@@ -50,6 +50,32 @@
       { "name": "godogen.session.stop", "description": "The stop button: runs godogen.session.stop. Disabled while no started session runs." }
     ]
   },
+  "settings": [
+    {
+      "id": "godogen",
+      "label": "godogen",
+      "description": "godogen 갤러리가 읽는 폴더.",
+      "sections": [
+        {
+          "id": "gallery",
+          "label": "설정",
+          "description": "플러그인이 선언한 설정.",
+          "items": [
+            {
+              "component": "Folder",
+              "label": "자원 폴더",
+              "description": "갤러리가 프로젝트의 자원과 함께 보이는 폴더. 그 자리에서 읽고 프로젝트로 복사하지 않는다.",
+              "key": "assetFolder",
+              "scope": "global",
+              "default": "~/godogen-assets",
+              "command": "core.settings.choose-folder"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "grants": [{ "sidecar": "@soksak/sidecar-files", "setting": "assetFolder" }],
   "dependencies": {
     "@soksak/plugin-agents": ">=0.0.5",
     "@soksak/sidecar-files": ">=0.0.12"
