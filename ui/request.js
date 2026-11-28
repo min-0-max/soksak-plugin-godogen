@@ -13,3 +13,16 @@ export function startParams(text, root) {
   if (typeof root !== "string" || root === "") throw new Error("the window has no project");
   return { group: GROUP, project: root, message: text };
 }
+
+export const END = "agents.session.end";
+export const SESSIONS = "agents.session.status";
+
+// The state of the session that the surface started, read from a value of agents.session.status: none before a start, else the entry of
+// that session, so no session of another page or group is named. A value that is not a list or null is refused.
+export function sessionState(session, value) {
+  if (value !== null && !Array.isArray(value)) throw new Error(`${SESSIONS} is not a list`);
+  if (session === null) return { state: "none" };
+  const entry = (value ?? []).find((item) => item?.session === session);
+  // A started session that agents does not list yet runs: agents lists it once core.sessions has it.
+  return { state: entry?.state === "ended" ? "ended" : "running", session };
+}

@@ -4,6 +4,7 @@
 
 ## 0.0.1
 
+- D9: The surface shows the state of the soul session that it started, from `agents.session.status`, as the status `godogen.session`, and its stop button ends that session through `agents.session.end`.
 - D8: The surface draws a request field and a start button bound to `godogen.request.start`, which starts the leader soul session of `godogen` through `agents.session.start` with the request as its first message; the status `godogen.request` reports the state, and an empty request is refused through the error display.
 - D11-1: `ui/captures.js` lists the PNG frames and MP4 videos of `screenshots/result` and `screenshots/result/0`, the result folders of the capture recipes, newest first by the `modified` time of the files sidecar `list`.
 - F1250-6: `plugin.json` declares `maker` as `soksak`, the publisher of the release organisation.

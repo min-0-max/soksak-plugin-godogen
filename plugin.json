@@ -17,6 +17,11 @@
         "name": "godogen.request",
         "description": "The state of the request of the surface: idle before a start, starting while agents.session.start runs, started with the session of the leader soul, and refused with the text of a refused start.",
         "schema": { "type": "object", "properties": { "state": { "type": "string", "enum": ["idle", "starting", "started", "refused"] }, "session": { "type": "string" }, "error": { "type": "string" } }, "required": ["state"] }
+      },
+      {
+        "name": "godogen.session",
+        "description": "The state of the soul session that the surface started, from agents.session.status: none before a start, running or ended with the session. A session that this surface did not start is not named.",
+        "schema": { "type": "object", "properties": { "state": { "type": "string", "enum": ["none", "running", "ended"] }, "session": { "type": "string" } }, "required": ["state"] }
       }
     ],
     "commands": [
@@ -25,11 +30,19 @@
         "description": "Starts the leader soul session of the group godogen in the project of the window through agents.session.start, with the request text as its first message. An empty text is refused.",
         "params": { "type": "object", "properties": { "text": { "type": "string" } }, "required": ["text"] },
         "result": { "type": "object", "properties": { "session": { "type": "string" } }, "required": ["session"] }
+      },
+      {
+        "name": "godogen.session.stop",
+        "description": "Ends the running soul session that the surface started, through agents.session.end. Refused while no started session runs.",
+        "params": { "type": "object", "properties": {} },
+        "result": { "type": "null" }
       }
     ],
     "element": [
       { "name": "godogen.request.text", "description": "The request field: Enter runs godogen.request.start with its text." },
-      { "name": "godogen.request.start", "description": "The start button: runs godogen.request.start with the text of the request field." }
+      { "name": "godogen.request.start", "description": "The start button: runs godogen.request.start with the text of the request field." },
+      { "name": "godogen.session.state", "description": "The state line of the started soul session." },
+      { "name": "godogen.session.stop", "description": "The stop button: runs godogen.session.stop. Disabled while no started session runs." }
     ]
   },
   "dependencies": {
