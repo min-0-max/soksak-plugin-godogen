@@ -4,6 +4,7 @@
 
 ## 0.0.1
 
+- D17: The window check `e2e/godogen-surface.test.mjs` and `make check-app` install the plugins from releases into a disposable configuration directory and check that agents lists the group godogen with its two souls and its leader, and that a request of the godogen surface starts the leader soul session; `@soksak/window-check` is a development dependency.
 - D16: The CI and release workflows carry the build-machine lines of the moai plugin, which skip the build and the smoke run that a plugin does not have.
 - D12: A click on a gallery row selects its asset, and the regenerate button sends the asset and the prompt to the running soul session that the surface started through `agents.session.send`; the status `godogen.regenerate` names the selection and why the button is disabled.
 - D10-4: The surface draws the gallery as the element `godogen.assets.list`, one row per asset with the word of its kind and its path, newest first.

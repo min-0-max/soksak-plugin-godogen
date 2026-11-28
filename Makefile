@@ -1,5 +1,5 @@
 # godogen plugin repository: the install, test, check and pack targets (docs/features.md).
-.PHONY: install test build check pack check-push check-session install-hooks
+.PHONY: install test build check pack check-push check-session check-app install-hooks
 
 # install acquires the locked dependencies; test, check and pack consume them without installing.
 install:
@@ -34,6 +34,17 @@ check-push:
 # soksak-soul-check; it is a local check and is not part of make test (docs/features.md D15).
 check-session: build
 	node scripts/check-session.mjs
+
+# check-app runs the window checks of e2e against the application (docs/features.md D17). It first installs the plugins of the checks into
+# a disposable configuration directory through sok: godogen from GODOGEN_RELEASE (`make pack OUT=<folder>`), agents from AGENTS_RELEASE,
+# terminal from TERMINAL_RELEASE, and the sidecars of terminal and godogen from TERMINAL_SIDECAR_RELEASE and FILES_SIDECAR_RELEASE. SOK is
+# the sok of the application bundle. The checks run only locally, because they need the application, and with a disposable HOME, because
+# the started soul session runs the CLI of the soul.
+CHECK_WORK ?= $(TMPDIR)/soksak-godogen-check
+check-app:
+	@test -n "$(SOK)" -a -n "$(GODOGEN_RELEASE)" -a -n "$(AGENTS_RELEASE)" -a -n "$(TERMINAL_RELEASE)" -a -n "$(TERMINAL_SIDECAR_RELEASE)" -a -n "$(FILES_SIDECAR_RELEASE)" || { echo "make check-app SOK=<sok> GODOGEN_RELEASE=<tgz> AGENTS_RELEASE=<tgz> TERMINAL_RELEASE=<tgz> TERMINAL_SIDECAR_RELEASE=<tgz> FILES_SIDECAR_RELEASE=<tgz>" >&2; exit 2; }
+	node e2e/fixtures/install.mjs --sok "$(SOK)" --config-dir "$(CHECK_WORK)/config" --work "$(CHECK_WORK)" --plugin "$(GODOGEN_RELEASE)" --plugin "$(AGENTS_RELEASE)" --plugin "$(TERMINAL_RELEASE)" --sidecar "$(TERMINAL_SIDECAR_RELEASE)" --sidecar "$(FILES_SIDECAR_RELEASE)"
+	SOKSAK_CONFIG_DIR="$(CHECK_WORK)/config" node --test --test-timeout=300000 e2e/
 
 # Sets this repository to use .githooks, which checks commit messages and records at commit time.
 install-hooks:
