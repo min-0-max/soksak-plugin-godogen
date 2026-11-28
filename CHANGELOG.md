@@ -4,6 +4,7 @@
 
 ## 0.0.1
 
+- D11-1: `ui/captures.js` lists the PNG frames and MP4 videos of `screenshots/result` and `screenshots/result/0`, the result folders of the capture recipes, newest first by the `modified` time of the files sidecar `list`.
 - F1250-6: `plugin.json` declares `maker` as `soksak`, the publisher of the release organisation.
 - Adds the repository: the manifest, the pin of the Godogen source, the design of the group and the surface, and the checklist (D1).
 - Adds the release build, which checks the pinned release file and copies engine-guide and asset-gen unchanged into the skill folders of Claude Code and codex (D2).

@@ -4,6 +4,7 @@
 
 ## 0.0.1
 
+- D11-1: `ui/captures.js`는 capture recipe의 결과 폴더 `screenshots/result`와 `screenshots/result/0`의 PNG frame과 MP4 video를 files sidecar `list`의 `modified` 시각으로 최신순으로 나열한다.
 - F1250-6: `plugin.json`이 `maker`를 `soksak`으로 선언한다. 배포 조직의 publisher다.
 - 저장소를 추가한다. manifest, Godogen 원천의 pin, group과 surface의 설계, checklist를 담는다(D1).
 - release build를 추가한다. pin한 release 파일을 검사하고 engine-guide와 asset-gen을 바꾸지 않고 Claude Code와 codex의 skill 폴더에 복사한다(D2).
