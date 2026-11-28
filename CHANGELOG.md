@@ -4,6 +4,7 @@
 
 ## 0.0.1
 
+- D11-3: One listing round of the project lists each folder once; the walks of the asset and capture folders share the listing of the root.
 - D11-2: The surface lists the frames and videos of the capture folders of the project newest first in the element `godogen.captures.list` with their previews, reports them in the status `godogen.captures`, and watches the capture folders with the asset folders.
 - D10-5: A gallery row of an image, audio or video reads its bytes through `readBytes` when it enters the view, with the grant for a row of the asset folder, and shows its preview.
 - D17: The window check `e2e/godogen-surface.test.mjs` and `make check-app` install the plugins from releases into a disposable configuration directory and check that agents lists the group godogen with its two souls and its leader, and that a request of the godogen surface starts the leader soul session; `@soksak/window-check` is a development dependency.

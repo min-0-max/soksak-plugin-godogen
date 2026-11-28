@@ -23,6 +23,9 @@ test("plugin.json declares the status godogen.captures and the element godogen.c
 
 test("the page lists the captures newest first with their previews and watches the capture and asset folders in one request", async () => {
   const { view, status, requests } = await openPage({ folders: { ...PROJECT }, bytes: { "screenshots/result/frame1.png": "UE5H" } });
+  // One listing round lists each folder once (checklist D11-3).
+  assert.deepEqual(requests.filter((body) => body.operation === "list" && body.grant === undefined).map((body) => body.path),
+    ["", "assets", "screenshots", "screenshots/result"]);
   assert.deepEqual(requests.filter((body) => body.operation === "watch").map((body) => body.paths),
     [["", "assets", "screenshots", "screenshots/result"]]);
   assert.deepEqual(await status("godogen.captures"), { captures: [

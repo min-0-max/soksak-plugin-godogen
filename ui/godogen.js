@@ -169,7 +169,12 @@ function showCaptures() {
 let listing = null;
 let listAgain = false;
 async function listProjectAssets() {
-  const list = (path) => filesRequest("list", { path });
+  // One round lists each folder once: both walks start at the root, and the second walk reads the reply of the first (checklist D11-3).
+  const round = new Map();
+  const list = (path) => {
+    if (!round.has(path)) round.set(path, filesRequest("list", { path }));
+    return round.get(path);
+  };
   const found = await listAssetFolders(list);
   const shot = await listCaptureFolders(list);
   const reply = await filesRequest("watch", { paths: [...new Set([...found.watched, ...shot.watched])] });
