@@ -4,6 +4,7 @@
 
 ## 0.0.1
 
+- D16: The CI and release workflows carry the build-machine lines of the moai plugin, which skip the build and the smoke run that a plugin does not have.
 - D12: A click on a gallery row selects its asset, and the regenerate button sends the asset and the prompt to the running soul session that the surface started through `agents.session.send`; the status `godogen.regenerate` names the selection and why the button is disabled.
 - D10-4: The surface draws the gallery as the element `godogen.assets.list`, one row per asset with the word of its kind and its path, newest first.
 - D10-3: The global Folder setting `assetFolder` (자원 폴더, `~/godogen-assets` by default) and its folder grant of the files sidecar are declared; the surface lists that folder through the grant at its start and at each change of the settings, and the gallery rows name their source.
