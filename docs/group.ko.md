@@ -57,7 +57,7 @@ release build `scripts/build-release.mjs`(`make build`)는 `release/upstream.jso
 
 설정의 자원 폴더는 제자리에서 읽고, 통째로 프로젝트에 복사하지 않는다. 혼이 게임에 쓰려고 고른 파일만 한 번에 하나씩 프로젝트의 자원 경로로 복사하며, 그 파일이 온 폴더에 라이선스 파일이 있으면 그 복사본에 라이선스 파일을 함께 둔다. surface 페이지는 files sidecar에 쓰기 요청을 보내지 않는다. 이유: 사람의 자원 폴더에는 재배포를 금지하는 라이선스의 pack이 있고, 프로젝트는 게임과 함께 공개된다.
 
-자원 폴더는 global Folder 설정 `assetFolder`이며 기본값은 `~/godogen-assets`이고, `plugin.json`이 files sidecar에 그 폴더의 grant를 준다(core `docs/spec/sidecars.md#folder-grant`). grant 요청은 watch를 두지 않으므로, 페이지는 시작할 때와 설정이 바뀔 때마다 그 폴더를 나열하고, 폴더에 더한 파일은 다음 나열에 보인다. 프로젝트의 자원 폴더는 watch하며, 페이지는 변화 메시지마다 다시 나열한다.
+자원 폴더는 global Folder 설정 `assetFolder`이며 기본값은 `~/godogen-assets`이고, `plugin.json`이 files sidecar에 그 폴더의 grant를 준다(core `https://github.com/soksak-app/core/blob/main/docs/spec/sidecars.md#folder-grant`). grant 요청은 watch를 두지 않으므로, 페이지는 시작할 때와 설정이 바뀔 때마다 그 폴더를 나열하고, 폴더에 더한 파일은 다음 나열에 보인다. 프로젝트의 자원 폴더는 watch하며, 페이지는 변화 메시지마다 다시 나열한다.
 
 갤러리의 행을 클릭하면 그 자원을 고른다(`godogen.asset.select`). 다시 생성 버튼은 고른 자원과 prompt 칸의 글을 surface가 연 혼 session에 `agents.session.send`로 한 메시지로 보낸다. 프로젝트 자원은 `Generate the asset <path> of the project again with this prompt: <prompt>`이고, 자원 폴더의 자원은 `Generate the asset <folder>/<path> of the asset folder again into the asset path of the project with this prompt: <prompt>`이다. 자원 폴더는 제자리에서 읽으므로 그 새 파일은 프로젝트에 둔다. status `godogen.regenerate`는 고른 자원을 적고, 연 session이 실행 중이 아니거나 고른 자원이 없으면 그 이유를 적으며 버튼은 비활성이다. 빈 prompt와 CR이나 LF를 담은 prompt는 보내기 전에 거부한다.
 

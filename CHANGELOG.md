@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- D20: The document links that name a core spec point to core on GitHub, and `sok-check docs` passes with the current kit.
 - D17: `make check-app` runs the check file with a disposable HOME folder under the work folder, because the check refuses to run while HOME is the home folder of the user.
 - D17: `make check-app` runs the mygo application, the one in the sok bundle beside SOK, through SOKSAK_APP=mygo and SOKSAK_BINARY_MYGO, because the window checks open each application that these variables name and fail without them.
 - D19: The package.json repository field is https://github.com/min-0-max/soksak-plugin-godogen, the form that the registry requires.
