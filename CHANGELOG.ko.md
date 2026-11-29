@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- D21: window check의 install fixture가 registry build의 GitHub releases API를 kit github-stub으로 제공한다. import에는 kit 0.0.20이 필요하며, plugin pin은 release 때 0.0.20으로 올라간다.
 - D20: core spec을 가리키는 문서 link가 GitHub의 core 문서를 가리키며, 현재 kit에서 `sok-check docs`가 통과한다.
 - D17: `make check-app`은 검사 file을 work folder 아래의 일회용 HOME 폴더로 실행한다. 검사는 HOME이 사용자의 home 폴더이면 실행을 거부하기 때문이다.
 - D17: `make check-app`은 SOK와 같은 bundle에 있는 mygo application을 SOKSAK_APP=mygo와 SOKSAK_BINARY_MYGO로 실행한다. window 검사는 이 변수가 이름 붙인 application을 열고, 변수가 없으면 실패하기 때문이다.
