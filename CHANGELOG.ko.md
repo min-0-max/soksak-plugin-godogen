@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- D17: `make check-app`은 SOK와 같은 bundle에 있는 mygo application을 SOKSAK_APP=mygo와 SOKSAK_BINARY_MYGO로 실행한다. window 검사는 이 변수가 이름 붙인 application을 열고, 변수가 없으면 실패하기 때문이다.
 - D19: package.json의 repository 필드는 registry가 요구하는 https://github.com/min-0-max/soksak-plugin-godogen 형식이다.
 
 ## 0.0.1
