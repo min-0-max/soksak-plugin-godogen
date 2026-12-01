@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- D23: The engines range of the plugin is `^0.0.61`, because core v0.0.60 refuses a manifest with the member `maker` that the plugin declares, and 0.0.61 is the first core release that reads it.
 - D21: The window check's install fixture serves the registry build's GitHub releases API from the kit github-stub, so the build reads no network. The import needs kit 0.0.20, which the plugin pin moves to at the release.
 - D20: The document links that name a core spec point to core on GitHub, and `sok-check docs` passes with the current kit.
 - D17: `make check-app` runs the check file with a disposable HOME folder under the work folder, because the check refuses to run while HOME is the home folder of the user.
