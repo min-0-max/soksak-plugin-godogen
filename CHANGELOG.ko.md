@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- D16: version 0.0.1가 릴리즈됐다.
 - D25: claude와 codex program을 시작하는 시험은 CI의 `make test`가 아니라 `make check-cli-sessions`에서 실행한다.
 - D24: checkout에 `origin/main`이 없는 첫 push에서 pre-push hook이 모든 commit을 검사한다.
 - D22: `@soksak/plugin-api`와 `@soksak/window-check`는 core v0.0.61에서 오고, `jsdom`은 개발 dependency다.
