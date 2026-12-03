@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- D24: The pre-push hook checks every commit of the first push, when the checkout has no `origin/main`.
 - D22: `@soksak/plugin-api` and `@soksak/window-check` come from core v0.0.61, and `jsdom` is a development dependency.
 - D23: The engines range of the plugin is `^0.0.61`, because core v0.0.60 refuses a manifest with the member `maker` that the plugin declares, and 0.0.61 is the first core release that reads it.
 - D21: The window check's install fixture serves the registry build's GitHub releases API from the kit github-stub, so the build reads no network. The import needs kit 0.0.20, which the plugin pin moves to at the release.

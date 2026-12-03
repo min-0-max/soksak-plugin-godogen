@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- D24: checkout에 `origin/main`이 없는 첫 push에서 pre-push hook이 모든 commit을 검사한다.
 - D22: `@soksak/plugin-api`와 `@soksak/window-check`는 core v0.0.61에서 오고, `jsdom`은 개발 dependency다.
 - D23: plugin의 engines 범위는 `^0.0.61`이다. core v0.0.60은 plugin이 선언한 `maker` 항목을 가진 manifest를 거부하고, 0.0.61이 이를 읽는 첫 core release이기 때문이다.
 - D21: window check의 install fixture가 registry build의 GitHub releases API를 kit github-stub으로 제공한다. import에는 kit 0.0.20이 필요하며, plugin pin은 release 때 0.0.20으로 올라간다.
