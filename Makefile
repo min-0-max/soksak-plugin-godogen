@@ -1,5 +1,5 @@
 # godogen plugin repository: the install, test, check and pack targets (docs/features.md).
-.PHONY: install test build check pack check-push check-session check-app install-hooks
+.PHONY: install test build check pack check-push check-session check-cli-sessions check-app install-hooks
 
 # install acquires the locked dependencies; test, check and pack consume them without installing.
 install:
@@ -32,6 +32,11 @@ check-push:
 
 # check-session runs one godogen soul session with a model request in disposable folders, with the token of the keychain item
 # soksak-soul-check; it is a local check and is not part of make test (docs/features.md D15).
+# check-cli-sessions runs the tests of cli/, which start the installed claude and codex programs with the maker folder in
+# disposable homes; CI has neither program, so `make test` does not run them.
+check-cli-sessions: build
+	node --test --test-timeout=120000 cli/
+
 check-session: build
 	node scripts/check-session.mjs
 

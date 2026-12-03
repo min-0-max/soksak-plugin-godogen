@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- D25: The tests that start the claude and codex programs run in `make check-cli-sessions`, not in `make test` of CI.
 - D24: The pre-push hook checks every commit of the first push, when the checkout has no `origin/main`.
 - D22: `@soksak/plugin-api` and `@soksak/window-check` come from core v0.0.61, and `jsdom` is a development dependency.
 - D23: The engines range of the plugin is `^0.0.61`, because core v0.0.60 refuses a manifest with the member `maker` that the plugin declares, and 0.0.61 is the first core release that reads it.
