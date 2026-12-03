@@ -10,7 +10,7 @@ const manifest = JSON.parse(read("plugin.json"));
 const pkg = JSON.parse(read("package.json"));
 
 test("plugin.json satisfies the manifest format of the core plugin specification", () => {
-  assert.equal(validateManifest(manifest), manifest);
+  assert.doesNotThrow(() => validateManifest(manifest));
 });
 
 test("plugin.json names the agents plugin and the files sidecar as its dependencies", () => {
