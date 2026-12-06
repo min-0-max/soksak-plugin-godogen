@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- D26: main push는 검사만 실행한다. 사람이 `gh workflow run release.yml -R min-0-max/soksak-plugin-godogen --ref main`으로 release를 시작한다.
 - D16: version 0.0.1가 릴리즈됐다.
 - D25: claude와 codex program을 시작하는 시험은 CI의 `make test`가 아니라 `make check-cli-sessions`에서 실행한다.
 - D24: checkout에 `origin/main`이 없는 첫 push에서 pre-push hook이 모든 commit을 검사한다.

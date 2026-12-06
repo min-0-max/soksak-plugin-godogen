@@ -17,3 +17,7 @@ make check
 - [Group과 surface](docs/group.ko.md)
 - [원천과 라이선스](docs/spec/sources.ko.md)
 - [기능](docs/features.ko.md)
+
+## Release
+
+`main` push와 pull request는 `.github/workflows/ci.yml`의 검사를 실행하고, push는 아무것도 release하지 않는다. 사람이 로컬에서 확인한 뒤 `gh workflow run release.yml -R min-0-max/soksak-plugin-godogen --ref main`으로 release를 시작한다. 그 run은 같은 검사를 실행하고, kit의 release gate는 원격에 tag가 없을 때만 `package.json`이 선언한 version을 release한다.
