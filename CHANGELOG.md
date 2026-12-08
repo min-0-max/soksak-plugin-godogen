@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- D27: A push to main and a pull request start no workflow; a person runs the checks with `gh workflow run ci.yml -R min-0-max/soksak-plugin-godogen --ref main`, and a release runs them through `release.yml`.
 - D26: A push to main runs only the checks; a person starts a release with `gh workflow run release.yml -R min-0-max/soksak-plugin-godogen --ref main`.
 - D16: Version 0.0.1 is released.
 - D25: The tests that start the claude and codex programs run in `make check-cli-sessions`, not in `make test` of CI.
